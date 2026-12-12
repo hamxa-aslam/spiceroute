@@ -7,11 +7,13 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -22,7 +24,7 @@ class AuthController extends Controller
     {
         $credentials = $request->only('email', 'password');
 
-        if (!Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => [trans('auth.failed')],
             ]);
@@ -35,6 +37,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
         }
 
+        AuditLogger::log('auth.login', $user, null, ['email' => $user->email]);
+
         return response()->json([
             'user' => new UserResource($user),
             'message' => 'Authentication successful.',
@@ -46,7 +50,7 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        if (!config('auth.registration_enabled', true)) {
+        if (! config('auth.registration_enabled', true)) {
             return response()->json([
                 'message' => 'Registration is disabled.',
             ], 403);
@@ -63,6 +67,8 @@ class AuthController extends Controller
         if ($request->hasSession()) {
             $request->session()->regenerate();
         }
+
+        AuditLogger::log('auth.register', $user, null, ['email' => $user->email]);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -87,8 +93,12 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
+        if ($user) {
+            AuditLogger::log('auth.logout', $user, null, ['email' => $user->email]);
+        }
+
         // Revoke personal access token if using token auth
-        if ($user && $user->currentAccessToken() instanceof \Laravel\Sanctum\PersonalAccessToken) {
+        if ($user && $user->currentAccessToken() instanceof PersonalAccessToken) {
             $user->currentAccessToken()->delete();
         }
 

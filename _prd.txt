@@ -1,0 +1,2233 @@
+Note: Project name as in file: Spriceven. Shahzad calls it SpiceVen — name to confirm. Deadline: Tuesday, 8 December 2026. Individual assignment — each intern builds it separately.
+Spriceven
+Product Requirements Document (PRD)
+Document Version: 1.0
+Project Name: Spriceven
+Document Type: Product Requirements Document
+Status: Initial Development Specification
+Prepared For: Spriceven Development Team
+Last Updated: November 29, 2026
+1. Product Overview
+1.1 Introduction
+Spriceven is a Wholesale Distribution Management System (WDMS) designed for businesses that purchase finished products from manufacturers and distribute them through multiple sales channels.
+The business primarily deals in wholesale food and grocery products, including:
+Pickles (Achar) in different sizes and packaging.
+Spices and seasoning products.
+Cooking oils and other liquid products.
+Various packaged and unpackaged wholesale goods.
+Other products that may be introduced dynamically.
+The business operates through two primary sales channels:
+Direct Wholesale Sales: The business sells products directly to distributors and bulk customers at negotiated wholesale prices.
+Field Sales and Van Distribution: The business employs salesmen who collect inventory from the warehouse, travel to assigned locations, sell products to retailers and other customers, collect payments, and return unsold or damaged inventory.
+Spriceven will centralize the management of:
+Products and product variants.
+Dynamic units of measurement and packaging.
+Inventory and multiple warehouses.
+Product purchasing and stock inward.
+Suppliers.
+Customers and distributors.
+Wholesale orders and invoices.
+Van-based inventory distribution.
+Salesmen and employee management.
+Field sales and customer management.
+Commissions and salary records.
+Trip expenses and settlements.
+Financial transactions and accounting.
+Customer and supplier ledgers.
+Business analytics and reporting.
+The platform consists of three primary applications:
+Application
+Technology
+Primary Users
+Administration Web Application
+React + TypeScript
+Owner, administrators, warehouse managers, accountants
+Backend API
+Laravel 13
+All applications
+Salesman Mobile Application
+Flutter (Android)
+Field salesmen
+The mobile application must be designed with an offline-first architecture. Salesmen must be able to perform essential field operations without an active internet connection and synchronize transactions automatically when connectivity becomes available.
+1.2 Product Vision
+Provide a unified operational and financial management platform that gives the business complete visibility into its inventory, sales, employees, distribution operations, expenses, and profitability.
+The system should replace fragmented manual records, spreadsheets, and disconnected financial calculations with a centralized, auditable source of truth.
+1.3 Primary Objectives
+Maintain accurate inventory across warehouses and vehicles.
+Support flexible product definitions, packaging variants, and units of measurement.
+Manage direct distributor sales with customer-specific pricing and credit.
+Digitize the complete van-sales lifecycle.
+Track individual salesman performance and commissions.
+Reconcile loaded, sold, returned, damaged, and missing inventory.
+Maintain accurate customer, supplier, employee, cash, and bank ledgers.
+Track revenue, cost of goods sold, expenses, and profitability.
+Provide an offline-first mobile sales application.
+Provide management with actionable operational and financial reports.
+Maintain a complete audit trail for sensitive inventory and financial operations.
+Support future business expansion through additional warehouses, products, employees, and sales locations.
+2. Business Context
+2.1 Business Model
+Spriceven serves a wholesale distribution business.
+The business purchases finished goods from external manufacturers and resells them to customers.
+The business does not manufacture products as part of the initial system scope.
+Revenue Channels
+Channel A: Direct Wholesale Distribution
+The business sells products directly to distributors and bulk customers.
+Example:
+Product acquisition cost: PKR 100.
+Standard retail selling price: PKR 140.
+Minimum distributor selling price: PKR 120.
+Negotiated distributor price: PKR 115.
+The actual selling price is manually determined during order creation.
+Different customers may have different negotiated prices.
+The system must retain the exact selling price used in each transaction.
+Channel B: Field Sales and Van Distribution
+The business employs salesmen who sell products in surrounding towns, neighborhoods, and cities.
+Salesmen may operate using:
+Distribution vans.
+Motorcycles.
+Bicycles.
+Other manually configured transport arrangements.
+The business may assign multiple salesmen to one vehicle.
+Vehicle and salesman assignments are dynamic and are configured by an administrator for each trip.
+A typical trip consists of:
+Warehouse inventory loading.
+Trip and salesman assignment.
+Vehicle assignment, if applicable.
+Location or destination assignment.
+Field sales.
+Customer and payment management.
+Return to warehouse.
+Stock reconciliation.
+Expense reconciliation.
+Employee commission and wage calculations.
+Final trip settlement.
+2.2 Initial Business Scale
+The initial deployment is intended for a relatively new, locally operated business.
+Metric
+Initial Estimate
+Warehouses
+1, with planned expansion to 2+
+Products
+Thousands of products and variants
+Salesmen
+Approximately 5–8
+Operating city
+One primary city
+Sales geography
+Primary city and surrounding locations
+Vehicles
+Multiple, dynamically assigned
+Mobile devices
+Android devices used by salesmen
+The architecture must support growth without requiring fundamental redesign.
+3. Application Architecture and Users
+3.1 Applications
+A. Administration Web Application
+The web application is the central control panel.
+It provides authorized users with access to:
+Dashboard.
+Product catalogue.
+Inventory.
+Warehouses.
+Suppliers.
+Customers.
+Orders.
+Sales.
+Vehicles.
+Trips.
+Loading sheets.
+Employees.
+Commissions.
+Expenses.
+Finance.
+Accounting.
+Reports.
+System settings.
+B. Backend API
+Laravel 13 provides:
+Business logic.
+Authentication and authorization.
+Inventory transaction processing.
+Financial transaction processing.
+Order and invoice management.
+Commission calculations.
+Offline synchronization endpoints.
+Reporting data.
+Audit logging.
+Background processing.
+The backend is the authoritative source of truth for synchronized transactions.
+C. Salesman Mobile Application
+The Flutter Android application provides salesmen with:
+Product catalogue.
+Product images and details.
+Available assigned inventory.
+Cart and order creation.
+Customer management.
+Sales and invoice records.
+Payment collection.
+Delivery status management.
+Custom order requests.
+GPS coordinate capture during order creation.
+Trip information.
+Commission and sales summaries.
+Profile management.
+Offline operation and automatic synchronization.
+The mobile application must remain useful even when the device has no internet connectivity.
+4. User Roles and Permissions
+The system must support role-based access control.
+Permissions must be configurable and enforced by the backend, not merely hidden in the frontend.
+4.1 Business Owner / Super Administrator
+The owner has access to the entire system.
+Responsibilities:
+View business-wide dashboards.
+Manage users and roles.
+Manage products and pricing.
+Manage warehouses.
+Manage customers and suppliers.
+Approve sensitive inventory operations.
+Manage wholesale orders.
+Manage trips and loading sheets.
+Manage employees and commissions.
+Access financial records and accounting.
+View all reports.
+Configure business settings.
+4.2 Administrator
+Responsible for daily business operations.
+Permissions are assigned by the owner.
+Possible responsibilities:
+Manage products.
+Manage customers.
+Create distributor orders.
+Manage inventory.
+Create trips.
+Assign employees and vehicles.
+Review sales.
+Manage expenses.
+Access authorized financial records.
+4.3 Warehouse Manager
+Responsible for physical inventory operations.
+Responsibilities:
+View warehouse stock.
+Receive purchased inventory.
+Create loading sheets.
+Assign stock to vehicles.
+Record stock transfers.
+Verify returned inventory.
+Record damaged and expired goods.
+Perform authorized inventory adjustments.
+View stock movement history.
+The warehouse manager should not automatically have access to all financial information.
+4.4 Accountant / Finance Manager
+Responsible for financial operations.
+Responsibilities:
+View customer ledgers.
+View supplier ledgers.
+Record payments and receipts.
+Manage cash and bank accounts.
+Record expenses.
+Manage employee financial transactions.
+Review trip settlements.
+View accounting entries.
+Generate financial reports.
+4.5 Salesman
+Uses the Flutter application.
+Responsibilities:
+View assigned trip information.
+View assigned vehicle and inventory.
+View product catalogue.
+Create sales orders.
+Register new customers.
+Record payments.
+Manage delivery status.
+Request unavailable products.
+View personal sales.
+View commission information.
+View personal profile.
+Salesmen must only access their authorized data.
+4.6 Permission Requirements
+The permission system should support granular permissions such as:
+products.view
+products.create
+products.update
+inventory.view
+inventory.adjust
+inventory.transfer
+trips.create
+trips.approve
+trips.settle
+sales.create
+sales.discount
+sales.override_minimum_price
+payments.create
+payments.verify
+expenses.create
+expenses.approve
+finance.view
+accounting.view
+employees.manage
+commissions.manage
+reports.view
+These are examples, not an exhaustive permission list.
+5. Product and Catalogue Management
+5.1 Overview
+Product management is a core module.
+The business handles thousands of products with different measurement units, packaging configurations, and pricing structures.
+The system must not depend on hardcoded product categories, units, or packaging types.
+Administrators must be able to configure product structures dynamically.
+5.2 Product Categories
+Features:
+Create categories.
+Edit categories.
+Delete or archive categories.
+Support nested categories.
+Assign products to categories.
+Search and filter categories.
+Upload category images, optionally.
+Example hierarchy:
+Food Products
+Pickles
+Mango Achar
+Mixed Achar
+Spices
+Red Chilli
+Turmeric
+Oils
+Cooking Oil
+Categories must be dynamic.
+5.3 Product Management
+Each product should support:
+Field
+Description
+Product ID
+Unique system identifier
+Product Name
+Product display name
+SKU
+Unique product code
+Barcode
+Optional barcode
+Category
+Associated category
+Description
+Product description
+Product Image
+Main image
+Additional Images
+Optional gallery
+Brand
+Optional brand
+Base Measurement Unit
+KG, Litre, Piece, etc.
+Supplier
+Optional default supplier
+Tax Configuration
+Optional, pending business validation
+Status
+Active or archived
+Expiry Tracking
+Configurable
+Batch Tracking
+Configurable
+Created At
+Creation timestamp
+Updated At
+Last update timestamp
+Products must support search, filtering, sorting, and pagination.
+5.4 Dynamic Units of Measurement
+The system must support configurable measurement units.
+Examples:
+Kilogram (KG).
+Gram (G).
+Litre (L).
+Millilitre (ML).
+Piece.
+Packet.
+Bottle.
+Carton.
+Box.
+Dozen.
+Other custom units.
+Administrators must be able to create additional units.
+Units should support conversion factors where appropriate.
+Example:
+1 KG = 1000 G.
+1 Litre = 1000 ML.
+1 Carton = 20 Packets.
+Conversion compatibility must be validated.
+The system must not allow invalid conversions such as converting kilograms directly into litres without an explicitly defined product-specific conversion.
+5.5 Product Variants and Packaging
+Products can have multiple independently managed variants.
+Example:
+Product: Mango Achar
+Variant
+Packaging Quantity
+Stock Unit
+Small Packet
+1 KG
+Packet
+Medium Packet
+5 KG
+Packet
+Large Packet
+10 KG
+Packet
+Each variant must have:
+Unique SKU or variant code.
+Variant name.
+Packaging quantity.
+Packaging measurement unit.
+Inventory tracking unit.
+Cost price.
+Minimum selling price.
+Standard selling price.
+Optional barcode.
+Optional image.
+Active/inactive status.
+Each variant may have different pricing.
+Variants must be independently identifiable inventory items.
+One hundred 1kg packets and twenty 5kg packets represent equivalent total weight but must remain distinct stock items.
+The system must not automatically treat different packaging variants as interchangeable.
+5.6 Loose Product Sales
+Some products may be sold without predefined packaging.
+Example:
+Loose Achar.
+Bulk spices.
+Oil sold by litre.
+The system must support fractional quantities where appropriate.
+Examples:
+0.5 KG.
+2.75 KG.
+1.5 Litres.
+The product's configured stock unit determines how fractional inventory is handled.
+5.7 Packaging and Unit Conversion
+Example:
+Product: Mango Achar.
+Stock unit: Packet.
+Variant: 5kg packet.
+Packaging quantity: 5kg.
+Carton configuration: 20 packets.
+Therefore:
+1 packet = 5kg.
+1 carton = 20 packets.
+1 carton = 100kg.
+The system must retain the stock unit and conversion configuration used by historical transactions.
+Changes to packaging definitions must not silently alter historical stock records.
+5.8 Product Pricing
+Every product variant must support:
+Cost Price.
+Minimum Selling Price.
+Standard Selling Price.
+Pricing rules:
+Cost price represents the configured acquisition cost.
+Minimum selling price is the normal lower selling threshold.
+Standard selling price is the normal retail price.
+Different customers may have negotiated prices.
+Authorized users may manually override selling prices.
+Prices must never be automatically increased through surge pricing.
+Administrators manually manage price changes.
+The system must preserve historical pricing.
+Every sales invoice line must store a snapshot of:
+Actual selling price.
+Quantity.
+Discount.
+Cost basis used for profitability.
+Applicable commission configuration, if relevant.
+Changing the current product price must not change old transactions.
+5.9 Customer-Specific Pricing
+The system must support customer-specific negotiated pricing.
+Example:
+Customer
+Product
+Negotiated Price
+Distributor A
+Mango Achar 1kg
+PKR 115
+Distributor B
+Mango Achar 1kg
+PKR 118
+Retailer C
+Mango Achar 1kg
+PKR 140
+The system should provide configurable default prices while allowing authorized manual changes.
+Pricing changes must be historically traceable.
+5.10 Product Catalogue in Mobile Application
+The salesman application must display:
+Product image.
+Product name.
+Variant.
+SKU.
+Unit.
+Packaging quantity.
+Available assigned inventory.
+Standard selling price.
+Minimum selling price, where appropriate.
+Applicable commission information, if authorized.
+The mobile catalogue should support:
+Search.
+Category filtering.
+Variant selection.
+Product details.
+Cart quantity management.
+The application must cache the required catalogue data and images for offline access.
+6. Supplier Management and Stock Inward
+6.1 Supplier Management
+Supplier management should remain lightweight.
+The business does not require a comprehensive procurement or purchase-order management module initially.
+Each supplier should have:
+Supplier name.
+Phone number.
+Email, optional.
+Address.
+City.
+Contact person, optional.
+Business name, optional.
+Notes.
+Status.
+Created date.
+Suppliers must be searchable and manageable.
+Products may be associated with their default suppliers.
+6.2 Stock Inward / Purchase Entry
+The system must provide a simple workflow for recording purchased inventory.
+This is not a purchase-order workflow.
+The process:
+Warehouse manager or authorized user opens Stock Inward.
+Selects supplier.
+Selects receiving warehouse.
+Adds products and variants.
+Enters received quantities.
+Enters actual purchase costs.
+Adds optional supplier invoice/reference number.
+Records purchase date.
+Adds batch and expiry information when applicable.
+Confirms stock receipt.
+After confirmation:
+Inventory increases.
+Inventory movement records are created.
+Cost history is updated.
+Supplier purchase records are retained.
+Financial accounting entries are generated according to the configured payment method.
+6.3 Purchase Payment Status
+The initial implementation should support:
+Fully paid purchases.
+Partially paid purchases.
+Unpaid purchases.
+Where supplier balances are enabled, the system should track outstanding supplier payables.
+No purchase-order approval chain is required.
+6.4 Purchase Returns
+The system should support authorized purchase returns.
+A purchase return must:
+Reference the original purchase where possible.
+Identify returned products and quantities.
+Record return reasons.
+Reduce inventory.
+Update supplier payable or refund records.
+Preserve accounting history.
+7. Inventory Management
+7.1 Overview
+Inventory is a central module.
+The system must maintain accurate stock across all warehouses and vehicle locations.
+Every inventory-changing operation must produce an auditable stock movement.
+Direct, untracked modification of stock balances must not be permitted.
+7.2 Inventory Locations
+Supported location types:
+Warehouse.
+Vehicle.
+Optional future storage locations.
+Examples:
+Main Warehouse.
+Secondary Warehouse.
+Van 01.
+Van 02.
+Bike Salesman 01.
+Vehicles and individual salesmen may be assigned stock locations according to the operational configuration.
+7.3 Stock Visibility
+The system must provide:
+Total stock by product.
+Stock by variant.
+Stock by warehouse.
+Stock by vehicle.
+Stock by salesman where applicable.
+Available stock.
+Reserved stock, if reservation is implemented.
+Damaged stock.
+Expired stock.
+Stock movement history.
+Stock valuation.
+7.4 Stock Ledger
+Every stock movement must be recorded.
+Movement types include:
+Purchase receipt.
+Warehouse transfer.
+Vehicle loading.
+Vehicle return.
+Sale.
+Sales return.
+Purchase return.
+Damaged stock.
+Expired stock.
+Stock adjustment.
+Repacking or stock conversion, if enabled.
+Each movement must include:
+Product variant.
+Quantity.
+Unit.
+Source location.
+Destination location, where applicable.
+Transaction reference.
+Date and time.
+Created by.
+Movement reason.
+Cost information where applicable.
+The stock ledger must be immutable after posting. Corrections must use reversal or adjustment transactions.
+7.5 Multiple Warehouses
+The initial deployment starts with one warehouse.
+The system must support additional warehouses without redesign.
+Features:
+Warehouse creation.
+Warehouse details.
+Warehouse-specific stock.
+Warehouse-to-warehouse transfers.
+Transfer history.
+Stock availability by warehouse.
+Warehouse-specific stock valuation.
+Warehouse-level permissions.
+7.6 Inventory Transfers
+Authorized users can transfer stock between warehouses and vehicle locations.
+A transfer must have:
+Source location.
+Destination location.
+Product variants.
+Quantities.
+Transfer reference.
+Initiating user.
+Date and time.
+Status.
+Transfers must preserve stock consistency.
+For operational transfers, stock must not become available at the destination until the applicable receiving/confirmation process is complete.
+7.7 Inventory Adjustments
+Authorized users can record adjustments for:
+Physical stock differences.
+Damaged products.
+Expired products.
+Missing products.
+Other verified reasons.
+Adjustments require:
+Product.
+Quantity.
+Location.
+Reason.
+User.
+Timestamp.
+Optional evidence or notes.
+Financial inventory adjustments must generate appropriate accounting entries.
+7.8 Stock Counts
+The system should support physical stock counts.
+Features:
+Create a stock-count session.
+Select warehouse.
+Record counted quantities.
+Compare system quantities.
+Calculate discrepancies.
+Submit for approval.
+Post approved adjustments.
+Stock counts should not silently overwrite stock balances.
+7.9 Batch and Expiry Tracking
+Food products may require batch-level traceability.
+The system should support configurable:
+Batch number.
+Manufacturing date.
+Expiry date.
+Supplier.
+Received quantity.
+Remaining quantity.
+Expiry tracking should be configurable per product.
+The system should provide:
+Expired stock reports.
+Near-expiry stock reports.
+Batch-level inventory visibility.
+FEFO (First Expired, First Out) can be used as a recommended picking policy for expiry-tracked goods, subject to business validation.
+7.10 Inventory Valuation
+The recommended initial costing method is moving weighted average cost.
+The system must retain transaction-level cost snapshots.
+Inventory valuation should be available by:
+Product.
+Variant.
+Warehouse.
+Overall business.
+Historical cost calculations must remain reproducible.
+Batch-specific costing may be introduced where required.
+8. Customer and Distributor Management
+8.1 Customer Types
+Support configurable customer classifications.
+Initial examples:
+Distributor.
+Retailer.
+Wholesale Customer.
+Other.
+Customer classifications must not be hardcoded in a way that prevents future additions.
+8.2 Customer Profile
+Each customer should have:
+Customer ID.
+Customer name.
+Business name.
+Phone number.
+Alternate phone, optional.
+Email, optional.
+Customer type.
+Address.
+City.
+Area/locality.
+GPS coordinates, optional.
+Credit limit, optional.
+Negotiated pricing configuration.
+Opening balance.
+Notes.
+Status.
+Created date.
+8.3 Customer Management Features
+Create customers.
+Update customer information.
+Archive customers.
+Search customers.
+View purchase history.
+View invoices.
+View outstanding balance.
+View payment history.
+View customer ledger.
+Configure negotiated prices.
+View customer sales statistics.
+8.4 Customer Credit Management
+The system must support credit transactions.
+Example:
+Invoice total: PKR 50,000.
+Immediate payment: PKR 20,000.
+Outstanding balance: PKR 30,000.
+The outstanding amount must appear in the customer ledger.
+The system should support configurable credit limits.
+Credit-limit breaches should trigger warnings or restrictions based on permissions and business configuration.
+8.5 Customer Advances
+Customers may pay money before purchasing products.
+The system should support customer advance balances.
+Future invoices may use these advances as payment.
+Advance application must create traceable financial transactions.
+9. Direct Wholesale Sales Management
+9.1 Overview
+The administration web application must support direct distributor and wholesale sales.
+Orders are created by authorized administrators.
+9.2 Order Creation
+Order creation should include:
+Select customer.
+Select warehouse.
+Add products and variants.
+Enter quantities.
+Load applicable default/customer-specific prices.
+Allow authorized manual price modification.
+Apply discounts.
+Calculate totals.
+Select payment terms.
+Enter optional delivery information.
+Save or confirm order.
+9.3 Pricing
+Administrators may manually set any authorized selling price for a distributor order.
+The system should show:
+Cost price.
+Minimum selling price.
+Standard selling price.
+Customer-specific price.
+Actual selling price.
+Selling below the minimum price should require authorized override and a reason.
+All overrides must be logged.
+9.4 Order Status
+Suggested order statuses:
+Draft.
+Confirmed.
+Processing.
+Ready for Delivery.
+Dispatched.
+Delivered.
+Partially Delivered.
+Cancelled.
+Payment status must be maintained independently:
+Unpaid.
+Partially Paid.
+Paid.
+Refunded.
+Partially Refunded.
+Delivery status must not be confused with payment status.
+9.5 Order and Inventory Integration
+The system must distinguish between orders and posted sales.
+A confirmed order may reserve stock according to the configured workflow.
+Inventory must be reduced when the goods are actually dispatched or sold according to the chosen fulfillment process.
+The exact reservation and dispatch policy must be finalized before implementation.
+9.6 Invoicing
+The system must generate printable sales invoices.
+Invoice information:
+Business details.
+Invoice number.
+Invoice date.
+Customer details.
+Product details.
+Variant and packaging.
+Quantity.
+Unit price.
+Discount.
+Line totals.
+Subtotal.
+Grand total.
+Payment received.
+Outstanding balance.
+Payment status.
+Invoice numbering must be unique.
+9.7 Sales Returns
+Authorized users must be able to create returns against original invoices.
+Features:
+Full return.
+Partial return.
+Product selection.
+Quantity.
+Return reason.
+Condition of returned goods.
+Refund or customer credit.
+Inventory adjustment.
+Returned sellable products may re-enter inventory.
+Damaged and expired products must be moved to the appropriate stock status/location.
+10. Vehicle and Distribution Management
+10.1 Vehicle Management
+The system should maintain a simple vehicle registry.
+Vehicle fields:
+Vehicle ID.
+Registration number.
+Vehicle name.
+Vehicle type.
+Description.
+Status.
+Notes.
+Vehicle types should be configurable.
+Examples:
+Van.
+Motorcycle.
+Bicycle.
+Other.
+The system does not require GPS fleet tracking or automated route optimization.
+10.2 Dynamic Assignment
+Vehicles and salesmen must be assigned dynamically to trips.
+Requirements:
+A trip may have no vehicle.
+A trip may have one vehicle.
+A trip may have multiple salesmen.
+A vehicle may be shared by multiple salesmen.
+A salesman may participate in different trips over time.
+Assignments must be recorded per trip.
+10.3 Trip Management
+A trip represents one operational field-sales session.
+Trip information:
+Trip ID.
+Trip date.
+Warehouse.
+Vehicle, optional.
+Assigned salesmen.
+Planned locations.
+Actual locations visited, if recorded.
+Departure time.
+Return time.
+Distance travelled, manually entered.
+Fuel consumption, manually entered.
+Trip expenses.
+Loading sheet.
+Sales generated.
+Returns.
+Settlement status.
+Notes.
+Suggested trip statuses:
+Draft.
+Loading.
+Ready.
+Dispatched.
+In Progress.
+Returned.
+Under Reconciliation.
+Settled.
+Cancelled.
+10.4 Trip Locations
+Administrators can manually specify trip destinations.
+Examples:
+Yazman.
+Hasilpur.
+Ahmedpur East.
+Local neighborhoods.
+Other towns.
+The system does not need route planning, navigation or live GPS tracking.
+The salesman application may capture GPS coordinates during order creation, with the appropriate device permissions.
+10.5 Trip Expenses
+Trip-related expenses may include:
+Fuel.
+Vehicle maintenance.
+Parking.
+Food allowance.
+Other operational expenses.
+Expenses must be associated with the relevant trip when applicable.
+11. Loading Sheet and Van Inventory Management
+11.1 Overview
+Loading sheets are a critical part of the field-sales workflow.
+Every trip must have a documented inventory loading record.
+11.2 Loading Sheet Creation
+The warehouse manager creates the loading sheet.
+The process:
+Select trip.
+Select warehouse.
+Select vehicle or destination inventory location.
+Select assigned salesmen.
+Add products and variants.
+Enter loaded quantities.
+Review available warehouse stock.
+Calculate total cost value.
+Calculate potential sales value.
+Confirm loading.
+Generate printable loading sheet.
+11.3 Loading Sheet Calculations
+For each product:
+Loaded quantity.
+Unit.
+Cost price.
+Standard selling price.
+Minimum selling price.
+Potential sales value.
+Total inventory cost.
+Example:
+Product
+Quantity
+Unit Cost
+Potential Selling Price
+Mango Achar 1kg
+100
+100
+140
+Red Chilli 250g
+50
+60
+90
+Mixed Achar 1kg
+30
+190
+250
+The system should calculate:
+Total loaded units.
+Total loaded cost.
+Potential revenue.
+Potential gross margin.
+Potential revenue is an estimate, not actual revenue.
+Actual sales must use actual invoice prices.
+11.4 Loading Sheet Approval
+The warehouse manager is responsible for creating and approving the loading sheet.
+After approval:
+Stock moves from warehouse inventory to vehicle/trip inventory.
+The loading sheet becomes an official inventory transaction reference.
+A printable record is generated.
+The mobile application receives the assigned inventory data.
+Salesmen do not need to approve the loading sheet.
+The mobile application must display the loaded stock and trip details.
+11.5 Loading Sheet Itemization
+Each loading sheet must contain:
+Loading sheet number.
+Trip number.
+Warehouse.
+Vehicle.
+Salesmen.
+Product names.
+Variants.
+Quantities.
+Units.
+Cost prices.
+Selling price references.
+Potential sales value.
+Total cost.
+Prepared by.
+Approved by.
+Date and time.
+11.6 Shared Vehicle Inventory
+Multiple salesmen may operate from one vehicle.
+The recommended inventory model is a shared vehicle/trip inventory pool with individual salesperson attribution on every sale.
+The system must track:
+Which trip owns the stock.
+Which vehicle holds the stock.
+Which salesman generated each sale.
+Which stock was sold.
+Which stock was returned.
+A salesman must not be able to sell more stock than is available in the assigned shared inventory pool.
+11.7 Van Stock Returns
+When a trip returns, the warehouse manager verifies returned stock.
+Returned inventory must be categorized as:
+Sellable unsold stock.
+Damaged stock.
+Expired stock.
+Missing/unaccounted stock.
+Each category must have a separate inventory treatment.
+Sellable stock returns to available warehouse inventory.
+Damaged and expired products must be moved to appropriate non-saleable inventory.
+Missing stock must generate a discrepancy requiring investigation.
+12. Field Sales and Salesman Mobile Application
+12.1 Overview
+The Flutter Android application is designed for salesmen working outside the warehouse.
+It must support the complete sales process with minimal dependency on internet connectivity.
+12.2 Authentication
+Salesmen must be able to:
+Log in.
+Log out.
+View profile.
+Change supported account details.
+Maintain an authenticated offline session according to security policy.
+The application must securely store authentication credentials and local business data.
+12.3 Home Dashboard
+The mobile home screen should display:
+Assigned trip.
+Assigned vehicle.
+Assigned inventory.
+Total sales today.
+Number of orders.
+Payments collected.
+Outstanding credit sales.
+Commission summary.
+Pending synchronization status.
+12.4 Assigned Trip Details
+Salesmen can view:
+Trip date.
+Vehicle.
+Other assigned salesmen.
+Assigned locations.
+Loaded inventory.
+Loading sheet details.
+Product quantities.
+Available stock.
+The application must not require salesman approval of the loading sheet.
+12.5 Product Catalogue
+The mobile application must provide:
+Product images.
+Product names.
+Categories.
+Variants.
+Packaging information.
+Selling price.
+Minimum selling price.
+Available assigned stock.
+Product search.
+Category filtering.
+Product information must be cached for offline use.
+12.6 Cart and Order Creation
+The salesman can:
+Browse products.
+Select product variants.
+Add quantities.
+Modify quantities.
+Remove cart items.
+Set selling prices within permitted limits.
+Apply authorized discounts.
+View cart subtotal.
+View total amount.
+Add customer information.
+Select payment method.
+Record payment.
+Submit the order.
+The system must validate available inventory locally and revalidate synchronized transactions on the server.
+12.7 Customer Creation
+Salesmen must be able to create new customers.
+Required fields:
+Customer name.
+Phone number.
+Business name, optional.
+Address.
+City/area.
+GPS coordinates, optional.
+Notes.
+New customers created offline must receive temporary client-generated identifiers and be reconciled with server identifiers after synchronization.
+Duplicate customer detection should be supported.
+12.8 GPS Capture
+The application may capture:
+Latitude.
+Longitude.
+Capture timestamp.
+GPS coordinates are stored during order creation when location permissions and device capabilities permit.
+GPS tracking in the background is not required.
+Location capture must not prevent an otherwise valid order if GPS is unavailable.
+12.9 Payment Collection
+The application must support recording:
+Cash.
+Bank transfer.
+Easypaisa.
+JazzCash.
+Other configured payment methods.
+The exact available methods should be configurable.
+A salesman can record:
+Full payment.
+Partial payment.
+Credit sale.
+Payment records must be associated with their relevant invoice.
+12.10 Delivery Status
+The mobile application should allow salesmen to update delivery status.
+Suggested statuses:
+Pending.
+Processing.
+Delivered.
+Partially Delivered.
+Failed.
+Cancelled.
+Delivery status and payment status must be separate.
+12.11 Custom Order Requests
+Salesmen may encounter customer demand for products that are unavailable in their assigned inventory.
+The application must allow custom order requests.
+A custom request should contain:
+Customer.
+Requested products.
+Product variant, if known.
+Requested quantity.
+Expected selling price, optional.
+Customer notes.
+Requested delivery date, optional.
+GPS coordinates, optional.
+Request date.
+Custom requests must not reduce inventory.
+They should appear in the administration application for review.
+Administrators may:
+Approve.
+Reject.
+Modify.
+Convert the request into an official order.
+Schedule fulfillment.
+The salesman must be able to view request status.
+12.12 Commission Dashboard
+Salesmen should be able to view:
+Total sales.
+Eligible sales.
+Estimated commission.
+Approved commission.
+Paid commission.
+Pending commission.
+Commission history.
+Only their own commission information should be accessible.
+12.13 Offline-First Behaviour
+The application must support essential operations without an internet connection.
+Offline features:
+Product catalogue browsing.
+Product search.
+Cart management.
+Customer creation.
+Order creation.
+Invoice generation.
+Payment recording.
+GPS capture where available.
+Trip information viewing.
+Local transaction history.
+The application should use a local database.
+SQLite with an appropriate Flutter persistence layer is recommended.
+Every locally created transaction must have a unique client-generated identifier.
+12.14 Automatic Synchronization
+When internet connectivity becomes available, the application must synchronize pending data automatically.
+The synchronization process must:
+Detect connectivity.
+Identify pending local transactions.
+Upload transactions in the correct dependency order.
+Use unique idempotency keys.
+Validate server-side business rules.
+Return server-generated identifiers.
+Update local records.
+Download relevant changes.
+Record synchronization results.
+Preserve failed transactions for retry.
+The system must prevent duplicate orders and duplicate payments.
+12.15 Synchronization Failure Handling
+If synchronization fails:
+Local transactions must remain intact.
+The application must display synchronization status.
+Failed transactions must be retryable.
+Error details must be available.
+Users must not unknowingly create duplicate transactions.
+The application should distinguish:
+Pending sync.
+Syncing.
+Successfully synchronized.
+Failed sync.
+Requires manual review.
+12.16 Offline Conflict Resolution
+The backend is authoritative for financial and inventory records.
+The system must implement explicit conflict rules.
+Examples:
+A product price changed while a salesman was offline.
+Another salesman sold stock from the same shared vehicle.
+A product was removed from the active catalogue.
+A customer was updated by another user.
+A submitted payment was duplicated locally.
+The system must not silently overwrite conflicting financial or inventory transactions.
+Conflicts should be identified and handled through defined business rules.
+Shared inventory concurrency is particularly important when multiple mobile devices sell from the same vehicle stock.
+13. Employee Management
+13.1 Employee Profiles
+Each employee should have:
+Employee ID.
+Full name.
+Phone number.
+Email, optional.
+Address, optional.
+Joining date.
+Employee type.
+Job designation.
+Compensation type.
+Status.
+Notes.
+Employees must be linked to user accounts where mobile or web access is required.
+13.2 Employee Types
+Initial examples:
+Salesman.
+Warehouse Manager.
+Administrator.
+Accountant.
+Other.
+Employee types should be configurable.
+13.3 Compensation Types
+The system must support:
+Monthly Salary
+A fixed salary amount per month.
+Requirements:
+Salary amount.
+Effective date.
+Salary payment history.
+Outstanding salary records.
+Manual salary payment.
+Optional deductions and advances.
+A comprehensive HR/payroll engine is not required.
+Daily Wages
+An employee is paid according to the number of approved working days.
+Requirements:
+Daily rate.
+Working date.
+Attendance/workday record or manually approved workday entry.
+Total payable amount.
+Payment history.
+A complex attendance management system is outside the initial scope.
+Sales Commission
+Commission is calculated based on sales generated by an employee.
+Commission may be:
+Fixed amount per unit.
+Percentage of sales value.
+Commission configurations may differ between products.
+The system must also support a configurable default commission for employees or sales.
+13.4 Commission Calculation
+Commission calculations must be traceable to individual invoice lines.
+The system must retain the commission configuration applicable when the sale occurred.
+Recommended calculation:
+For fixed per-unit commission:
+Commission = Eligible Quantity × Commission Per Unit
+For percentage commission:
+Commission = Eligible Net Sales Value × Commission Percentage
+Returns, cancellations and discounts must be accounted for.
+The exact commission eligibility policy, particularly for credit sales and subsequent payment collection, must be configurable or finalized before implementation.
+13.5 Employee Financial Records
+The system should support:
+Salary payments.
+Daily wage payments.
+Commission payments.
+Employee advances.
+Deductions.
+Other employee-related financial transactions.
+Each transaction must appear in the relevant financial records.
+13.6 Employee Performance
+Reports should include:
+Total sales generated.
+Number of invoices.
+Average invoice value.
+Sales by product.
+Commission earned.
+Payment collection.
+Outstanding customer credit generated.
+Trip participation.
+Return quantities.
+Sales performance over time.
+Performance must be measurable per employee, even when several employees share a vehicle.
+14. Finance and Accounting
+14.1 Overview
+Spriceven must include an integrated financial management module.
+The system should be easy to operate for a small wholesale business but built on reliable accounting principles.
+A lightweight operational interface should sit on top of a proper double-entry ledger.
+Normal business operations should generate accounting entries automatically.
+14.2 Financial Accounts
+The system must support:
+Cash accounts.
+Bank accounts.
+Mobile wallet accounts.
+Employee cash accounts.
+Customer receivables.
+Supplier payables.
+Inventory assets.
+Sales revenue.
+Cost of goods sold.
+Operating expenses.
+Salary expenses.
+Commission expenses.
+Other financial accounts.
+A configurable chart of accounts should be provided.
+14.3 Chart of Accounts
+The initial chart should contain standard account categories:
+Assets.
+Liabilities.
+Equity.
+Revenue.
+Expenses.
+The system should support parent and child accounts.
+Accounts should have:
+Account code.
+Account name.
+Account type.
+Parent account.
+Active/inactive status.
+Opening balance where applicable.
+14.4 General Ledger
+The system must maintain a general ledger.
+Every posted accounting transaction should produce balanced debit and credit entries.
+Posted entries must not be directly edited or deleted.
+Corrections should use reversal and adjustment transactions.
+14.5 Automatic Journal Posting
+Business operations must generate accounting entries automatically.
+Examples:
+Cash Sale
+Debit: Cash
+Credit: Sales Revenue
+Credit Sale
+Debit: Accounts Receivable
+Credit: Sales Revenue
+Inventory Cost Recognition
+Debit: Cost of Goods Sold
+Credit: Inventory
+Customer Payment
+Debit: Cash/Bank
+Credit: Accounts Receivable
+Supplier Purchase on Credit
+Debit: Inventory
+Credit: Accounts Payable
+Supplier Payment
+Debit: Accounts Payable
+Credit: Cash/Bank
+Operating Expense
+Debit: Relevant Expense Account
+Credit: Cash/Bank
+Employee Salary Payment
+Debit: Salary Expense or Salary Payable, depending on posting workflow
+Credit: Cash/Bank
+Commission Payment
+Debit: Commission Expense or Commission Payable
+Credit: Cash/Bank
+The exact posting timing must be aligned with invoice, dispatch and settlement workflows.
+14.6 Customer Ledger
+Every customer must have an account ledger.
+The ledger should display:
+Opening balance.
+Sales invoices.
+Payments.
+Partial payments.
+Sales returns.
+Credit adjustments.
+Customer advances.
+Outstanding balance.
+Each entry must include:
+Date.
+Reference.
+Description.
+Debit.
+Credit.
+Running balance.
+The system must generate customer statements.
+14.7 Supplier Ledger
+A basic supplier ledger should track:
+Purchase entries.
+Supplier payments.
+Purchase returns.
+Opening balances.
+Outstanding balances.
+Comprehensive supplier procurement features are not required.
+14.8 Cash and Bank Management
+The system should provide cash and bank account management.
+Features:
+Account creation.
+Opening balances.
+Cash receipts.
+Cash payments.
+Transfers.
+Current balance.
+Transaction history.
+Account statements.
+Payment methods should be configurable.
+Initial examples:
+Cash.
+Bank Transfer.
+Easypaisa.
+JazzCash.
+Other.
+14.9 Payment Management
+Payments must be independent financial records.
+A payment should contain:
+Payment ID.
+Date and time.
+Amount.
+Payment method.
+Source account.
+Customer or supplier, where applicable.
+Related invoice or transaction.
+Reference number.
+Received/paid by.
+Notes.
+Support:
+Full payments.
+Partial payments.
+Customer advances.
+Supplier payments.
+Payment allocations.
+Refunds.
+The same payment must never be posted twice.
+14.10 Expense Management
+The system must support operational expense recording.
+Initial categories:
+Petrol/Diesel.
+Vehicle Maintenance.
+Warehouse Expenses.
+Rent.
+Electricity.
+Packaging.
+Food/Allowance.
+Salaries.
+Commissions.
+Miscellaneous.
+Expenses must support:
+Category.
+Amount.
+Date.
+Payment account.
+Employee, optional.
+Vehicle, optional.
+Trip, optional.
+Description.
+Receipt attachment, optional.
+Created by.
+Approval status, where applicable.
+Expenses should have a clear lifecycle before being posted into finalized accounts.
+14.11 Employee Advances
+The system must support advances given to employees.
+Example:
+Employee receives PKR 5,000 advance.
+Advance appears as an employee receivable.
+Subsequent salary or settlement can deduct the advance.
+Remaining advance balance remains visible.
+Advance recovery must be traceable.
+14.12 Financial Statements
+The system should provide:
+Profit and Loss Statement.
+Balance Sheet.
+Trial Balance.
+General Ledger.
+Cashbook.
+Bankbook.
+Customer Outstanding Report.
+Supplier Outstanding Report.
+Expense Report.
+Employee Payables.
+Commission Payables.
+Reports must support date filters.
+14.13 Financial Periods
+The system should support configurable financial periods.
+Posted transactions must not be changed retroactively without authorized adjustment procedures.
+15. Trip Settlement and Reconciliation
+15.1 Overview
+Trip settlement is a critical operational and financial workflow.
+At the end of a trip, the system must reconcile inventory, sales, cash, credit, expenses, and employee compensation.
+15.2 Trip Return
+When a vehicle returns:
+Warehouse manager opens the trip.
+Records returned quantities.
+Classifies returned inventory.
+Records damaged products.
+Records expired products.
+Identifies missing inventory.
+Reviews mobile sales records.
+Reviews payments collected.
+Reviews outstanding credit sales.
+Reviews trip expenses.
+Reviews employee commissions.
+Completes reconciliation.
+15.3 Stock Reconciliation
+For each product variant:
+Loaded Quantity = Sold Quantity + Sellable Returned Quantity + Damaged Quantity + Expired Quantity + Missing Quantity
+Any discrepancy must be visible.
+The system must not silently balance unexplained stock differences.
+15.4 Financial Reconciliation
+The settlement must distinguish:
+Total sales.
+Cash sales.
+Credit sales.
+Cash collected.
+Other payment collections.
+Outstanding receivables.
+Refunds.
+Trip expenses.
+Commission payable.
+15.5 Trip Profitability
+The system must calculate:
+Gross Merchandise Profit = Net Sales Revenue - Cost of Goods Sold
+Trip Contribution = Gross Merchandise Profit - Direct Trip Expenses
+Further reporting may include commissions and allocated salary costs.
+These values must be presented separately to avoid confusing gross profit with net business profit.
+15.6 Settlement Approval
+The warehouse manager or authorized administrator reviews the reconciliation.
+The trip should only be marked Settled after:
+Inventory reconciliation.
+Financial reconciliation.
+Expense verification.
+Discrepancy review.
+If discrepancies remain, the system must preserve them and require an authorized resolution.
+15.7 Settlement Report
+Generate a printable trip settlement statement containing:
+Trip details.
+Vehicle.
+Assigned employees.
+Loading sheet reference.
+Loaded products.
+Sold products.
+Returned products.
+Damaged products.
+Expired products.
+Missing products.
+Total sales.
+Cash collected.
+Credit sales.
+Trip expenses.
+Gross profit.
+Trip contribution.
+Commission payable.
+Settlement status.
+Approved by.
+Settlement date.
+16. Reports and Analytics
+The system should provide dashboards and reports across all business modules.
+16.1 Executive Dashboard
+Display:
+Today's sales.
+Monthly sales.
+Total revenue.
+Gross profit.
+Inventory valuation.
+Outstanding customer balances.
+Supplier payables.
+Cash and bank balances.
+Total expenses.
+Active trips.
+Active salesmen.
+Top-selling products.
+Top-performing salesmen.
+16.2 Sales Reports
+Daily sales.
+Weekly sales.
+Monthly sales.
+Sales by product.
+Sales by category.
+Sales by variant.
+Sales by customer.
+Sales by distributor.
+Sales by salesman.
+Sales by trip.
+Sales by warehouse.
+Discount reports.
+Sales return reports.
+Credit sales reports.
+16.3 Inventory Reports
+Current stock.
+Stock by warehouse.
+Stock by variant.
+Stock by vehicle.
+Stock movement history.
+Stock valuation.
+Low-stock report.
+Damaged stock.
+Expired stock.
+Near-expiry stock.
+Stock adjustment history.
+Inventory discrepancy reports.
+16.4 Employee Reports
+Salesman performance.
+Employee sales ranking.
+Commission earned.
+Commission paid.
+Salary payments.
+Daily wage payments.
+Employee advances.
+Employee deductions.
+16.5 Trip Reports
+Trips by date.
+Trips by vehicle.
+Trips by salesman.
+Trip profitability.
+Stock loading reports.
+Stock return reports.
+Fuel expenses.
+Trip expenses.
+Trip settlement history.
+Stock discrepancies.
+16.6 Financial Reports
+Profit and Loss.
+Balance Sheet.
+Trial Balance.
+Cashbook.
+Bankbook.
+Customer ledgers.
+Supplier ledgers.
+Receivables.
+Payables.
+Expense summaries.
+Employee payables.
+Commission liabilities.
+16.7 Report Features
+Reports should support:
+Date range filters.
+Product filters.
+Category filters.
+Warehouse filters.
+Customer filters.
+Employee filters.
+Trip filters.
+Export to CSV/Excel where appropriate.
+Printable views.
+PDF exports where required.
+17. Notifications and Alerts
+The system should provide relevant operational alerts.
+Initial notification requirements:
+Low inventory.
+Near-expiry inventory.
+Expired inventory.
+New custom order request.
+Failed mobile synchronization.
+Trip returned but not settled.
+Inventory discrepancy.
+Customer credit-limit breach.
+Outstanding customer balances.
+Pending payment verification.
+Commission ready for approval/payment.
+Notifications should be available within the administration application.
+Push notifications may be introduced for mobile users where appropriate.
+18. Audit Trail and Activity History
+The system must maintain an audit trail for important operations.
+Audited events should include:
+Product creation and modification.
+Price changes.
+Inventory adjustments.
+Stock transfers.
+Loading sheet approval.
+Sales invoice creation.
+Sales invoice cancellation.
+Payment creation.
+Payment reversal.
+Customer balance adjustments.
+Expense creation and approval.
+Commission modifications.
+Trip settlement.
+Financial journal posting.
+User permission changes.
+Audit records should contain:
+User.
+Action.
+Entity type.
+Entity ID.
+Timestamp.
+Previous values where applicable.
+New values where applicable.
+Reason, where required.
+Audit history must not be editable through ordinary application workflows.
+19. Offline-First Mobile Requirements
+Offline functionality is a fundamental requirement, not an optional enhancement.
+19.1 Local Data
+The mobile application must locally store the data needed for field operations:
+Product catalogue.
+Product variants.
+Product images or cached image references.
+Pricing configuration.
+Assigned trip.
+Assigned inventory.
+Customer records relevant to operations.
+Local orders.
+Local invoices.
+Local payment records.
+Synchronization queue.
+19.2 Transaction Identification
+Every offline-created transaction must receive a unique client-generated UUID.
+The server must use idempotency protection to prevent duplicate creation.
+19.3 Synchronization Dependencies
+Synchronization should respect transaction dependencies.
+Example:
+Create new customer.
+Receive customer server ID.
+Upload order associated with that customer.
+Upload payment associated with the order.
+Update local synchronization status.
+19.4 Server Validation
+The backend must revalidate:
+Product availability.
+Trip assignment.
+Employee permissions.
+Price restrictions.
+Order quantities.
+Customer validity.
+Payment validity.
+Duplicate identifiers.
+19.5 Shared Inventory Concurrency
+Multiple salesmen may use the same vehicle inventory.
+The backend must prevent overselling through concurrent synchronization.
+Local stock availability is provisional while offline.
+If two devices attempt to sell the same remaining stock, the server must detect the conflict and flag the affected transaction for resolution.
+The application must never silently discard an offline-created order.
+19.6 Data Security
+Secure local database storage.
+Secure authentication token storage.
+Authorized user access only.
+Sensitive financial data must not be unnecessarily cached.
+Support session revocation.
+Protect synchronization endpoints.
+Avoid exposing another salesman's private records.
+20. Business Rules and System Invariants
+The following rules are foundational and must be enforced consistently.
+20.1 Inventory Rules
+Every inventory movement must have a transaction reference.
+Inventory cannot become negative unless an explicitly authorized business exception is implemented.
+Warehouse and vehicle inventories must be separately identifiable.
+Loading stock transfers inventory from warehouse to vehicle/trip location.
+Selling stock reduces the relevant vehicle inventory.
+Sellable returns increase available inventory.
+Damaged and expired returns must not become sellable inventory.
+Stock adjustments require reasons and audit history.
+Historical inventory transactions must not be overwritten.
+Packaging variants must remain independently identifiable.
+20.2 Sales Rules
+Every confirmed sale must have a unique invoice reference.
+Sales must retain historical product prices and cost snapshots.
+Partial payments must be supported.
+Credit sales must generate receivables.
+Payment status and delivery status must be separate.
+Returns must reference the original sale whenever possible.
+Selling-price overrides must be permission-controlled.
+Commission must be traceable to the originating sales transaction.
+20.3 Finance Rules
+Every posted financial transaction must be auditable.
+Double-entry journal transactions must balance.
+Posted journal entries must not be directly edited or deleted.
+Payments must not be duplicated.
+Customer and supplier balances must reconcile with their ledgers.
+Expenses must reference an appropriate financial account.
+Customer credit must remain distinguishable from collected money.
+Employee advances must be tracked independently.
+20.4 Trip Rules
+Every trip must have an identifiable operational record.
+Every trip must reference its loading sheet.
+Multiple salesmen may share one vehicle.
+Every sale must identify the responsible salesman.
+Stock reconciliation must account for all loaded inventory.
+Unexplained discrepancies must remain visible.
+Trip expenses must be separately identifiable.
+Settled trips must not be silently modified.
+20.5 Offline Rules
+Offline transactions must have unique client identifiers.
+Retrying synchronization must not duplicate transactions.
+Server-side validation is mandatory.
+Failed transactions must remain recoverable.
+Conflicts must be explicitly reported.
+Financial and inventory transactions must not be silently overwritten.
+21. Non-Functional Requirements
+21.1 Performance
+The system should be optimized for thousands of product variants and growing transaction volumes.
+Requirements:
+Paginated product listings.
+Indexed search fields.
+Efficient inventory queries.
+Efficient reporting queries.
+Optimized mobile catalogue synchronization.
+Background processing for expensive operations.
+21.2 Scalability
+The system should support:
+Additional warehouses.
+Additional employees.
+Additional vehicles.
+Additional cities and sales territories.
+Larger product catalogues.
+Higher transaction volumes.
+21.3 Reliability
+Financial operations must be transactional.
+Inventory updates must be atomic.
+Duplicate submissions must be prevented.
+Failed operations must not leave partial financial or stock records.
+Background jobs must support safe retries.
+21.4 Security
+Role-based access control.
+Backend permission enforcement.
+Secure authentication.
+Input validation.
+API rate limiting.
+Secure file uploads.
+Audit logging.
+Protected financial endpoints.
+Secure mobile credential storage.
+21.5 Data Integrity
+Database foreign-key constraints.
+Unique identifiers.
+Referential integrity.
+Transactional stock operations.
+Balanced accounting entries.
+Immutable posted transaction history.
+21.6 Usability
+The administration application should provide:
+Clear navigation.
+Responsive layouts.
+Searchable data tables.
+Filters.
+Pagination.
+Confirmation dialogs for sensitive actions.
+Clear transaction statuses.
+Printable documents.
+The mobile application should prioritize fast field operations and minimal user interaction.
+21.7 Localization
+The initial deployment targets Pakistan.
+The system should support:
+Pakistani Rupee (PKR).
+Asia/Karachi timezone.
+Appropriate date and number formatting.
+Configurable business information.
+Phone numbers using Pakistani formats.
+Urdu localization may be considered in a later release.
+22. Out of Scope for Initial Release
+The following features are intentionally excluded from the initial development scope.
+Procurement and Manufacturing
+Full purchase-order lifecycle.
+Manufacturer procurement portal.
+Manufacturing and production planning.
+Raw material inventory.
+Production recipes.
+Factory management.
+Fleet and Route Management
+Live GPS fleet tracking.
+Automated route optimization.
+Vehicle telematics.
+Driver tracking.
+Automated fuel consumption tracking.
+Navigation integration.
+Advanced HR
+Complex attendance management.
+Biometric attendance.
+Leave management.
+Performance appraisal workflows.
+Advanced payroll and taxation.
+Advanced Commercial Features
+Automated promotional schemes.
+Loyalty programs.
+Advanced dynamic pricing.
+Automated demand forecasting.
+AI-powered sales predictions.
+External Integrations
+Unless explicitly approved:
+FBR integration.
+Third-party accounting integrations.
+Payment gateway integrations.
+Manufacturer integrations.
+External logistics platforms.
+These exclusions do not prevent future expansion.
+23. Initial Application Navigation
+23.1 Administration Application
+Recommended primary navigation:
+Dashboard
+Products
+Categories
+Products
+Variants
+Units
+Price History
+Inventory
+Overview
+Warehouses
+Stock Inward
+Stock Transfers
+Stock Adjustments
+Stock Counts
+Stock Ledger
+Expiry Management
+Suppliers
+Customers
+Customer List
+Distributors
+Customer Ledger
+Sales
+Orders
+Invoices
+Returns
+Payments
+Distribution
+Vehicles
+Trips
+Loading Sheets
+Trip Settlement
+Employees
+Employee List
+Salary
+Daily Wages
+Commissions
+Advances
+Finance
+Overview
+Cash Accounts
+Bank Accounts
+Expenses
+Receipts
+Payments
+Accounting
+Chart of Accounts
+Journal Entries
+General Ledger
+Trial Balance
+Profit and Loss
+Balance Sheet
+Reports
+Users and Permissions
+Settings
+Navigation must respect user permissions.
+23.2 Mobile Application
+Recommended primary navigation:
+Home
+Products
+Orders
+Customers
+Commission
+Profile
+The home screen should prominently display assigned trip information and synchronization status.
+24. Critical End-to-End Business Workflows
+24.1 Product Creation
+Administrator creates a category.
+Administrator creates a product.
+Administrator defines the base measurement unit.
+Administrator creates variants.
+Administrator defines packaging quantities.
+Administrator defines stock units.
+Administrator defines cost prices.
+Administrator defines minimum selling prices.
+Administrator defines standard selling prices.
+Product becomes available for inventory transactions.
+24.2 Stock Purchase and Receipt
+Warehouse manager selects supplier.
+Adds purchased products.
+Enters quantities and purchase costs.
+Adds optional invoice details.
+Adds batch and expiry information where applicable.
+Confirms stock inward.
+Inventory increases.
+Purchase record is created.
+Financial records are updated.
+Product cost history is retained.
+24.3 Direct Distributor Sale
+Administrator selects distributor.
+Creates order.
+Adds products.
+System loads applicable pricing.
+Administrator sets final selling prices.
+System calculates order totals.
+Order is confirmed.
+Delivery is processed.
+Invoice is posted.
+Inventory is updated at the appropriate fulfillment stage.
+Payment is recorded.
+Customer ledger is updated.
+Financial entries are generated.
+24.4 Daily Van Sales
+Administrator creates a trip.
+Assigns warehouse.
+Assigns vehicle, if applicable.
+Assigns one or more salesmen.
+Specifies destinations.
+Warehouse manager creates loading sheet.
+Adds products and quantities.
+Reviews cost and potential sales values.
+Approves loading sheet.
+Stock transfers to vehicle inventory.
+Salesmen receive trip and stock information in their mobile applications.
+Salesmen travel to assigned locations.
+Salesmen create orders.
+Payments are recorded.
+Customer information is saved.
+Orders synchronize when internet is available.
+Vehicle returns to warehouse.
+Warehouse manager verifies returned stock.
+Damaged, expired and sellable stock are classified.
+Financial records are reconciled.
+Expenses are verified.
+Commissions are calculated.
+Trip is settled.
+24.5 Custom Product Request
+Salesman identifies customer demand for unavailable stock.
+Creates a custom order request.
+Request is stored locally if offline.
+Request synchronizes when online.
+Administrator reviews request.
+Administrator approves, rejects or modifies request.
+Approved request may be converted into an official order.
+Fulfillment is handled through normal inventory and sales workflows.
+24.6 Employee Commission Settlement
+Eligible sales transactions are recorded.
+Commission is calculated from applicable configuration.
+Commission records are generated.
+Returns and adjustments are applied.
+Administrator reviews commission.
+Commission is approved.
+Payment is recorded.
+Employee financial records are updated.
+25. Initial Development Priorities
+The development should follow dependency order rather than implementing screens independently.
+Phase 1: Platform Foundation
+Laravel API foundation.
+React application foundation.
+Flutter application foundation.
+Docker Compose orchestration.
+Authentication.
+Users and roles.
+Permissions.
+Business settings.
+Audit infrastructure.
+Phase 2: Product and Inventory Foundation
+Product categories.
+Products.
+Dynamic units.
+Product variants.
+Packaging configurations.
+Pricing.
+Warehouses.
+Inventory ledger.
+Stock inward.
+Stock transfers.
+Stock adjustments.
+Phase 3: Customers and Wholesale Sales
+Customer management.
+Customer types.
+Customer pricing.
+Customer ledgers.
+Wholesale orders.
+Sales invoices.
+Payment records.
+Partial payments.
+Sales returns.
+Phase 4: Employees and Distribution
+Employee management.
+Vehicle management.
+Trip creation.
+Dynamic employee assignment.
+Loading sheets.
+Vehicle inventory.
+Mobile trip synchronization.
+Trip return.
+Inventory reconciliation.
+Phase 5: Field Sales Mobile Application
+Authentication.
+Product catalogue.
+Offline database.
+Customer creation.
+Cart.
+Order creation.
+Invoice generation.
+Payment recording.
+GPS capture.
+Custom order requests.
+Automatic synchronization.
+Commission dashboard.
+Phase 6: Finance and Accounting
+Chart of accounts.
+General ledger.
+Automatic journal posting.
+Cash and bank accounts.
+Expenses.
+Customer receivables.
+Supplier payables.
+Employee advances.
+Salary and commission payments.
+Financial reports.
+Phase 7: Settlement and Analytics
+Trip settlement.
+Stock reconciliation.
+Cash reconciliation.
+Commission settlement.
+Sales reports.
+Inventory reports.
+Employee performance.
+Executive dashboard.
+Export and printable reports.
+The phases may overlap where dependencies permit, but foundational transaction and data models must be stable before dependent features are implemented.
+26. Acceptance Criteria for the Initial Product
+The initial release cannot be considered complete until the following end-to-end scenarios work correctly.
+Product and Inventory
+Administrators can create dynamic categories.
+Administrators can define custom units.
+Products can have multiple independently priced variants.
+Stock can be received from suppliers.
+Stock can be transferred between locations.
+Every movement is recorded in the inventory ledger.
+Stock valuation is reproducible.
+Wholesale Sales
+Administrators can create distributor orders.
+Customer-specific pricing works.
+Manual selling prices are supported.
+Partial payments work.
+Credit balances are accurate.
+Sales invoices are generated.
+Customer statements reconcile with transactions.
+Field Sales
+Warehouse managers can create loading sheets.
+Loading sheets transfer stock to vehicle inventory.
+Multiple salesmen can share a vehicle.
+Salesmen can create orders from mobile devices.
+Orders work offline.
+Payments can be recorded offline.
+Duplicate synchronization is prevented.
+Individual salesperson attribution is retained.
+Returns and Settlement
+Unsold products can be returned.
+Damaged and expired goods are separately recorded.
+Stock discrepancies are identified.
+Trip expenses can be recorded.
+Sales, payments and credit are reconciled.
+Trip profitability is calculated.
+Settled trips retain their audit history.
+Employee Management
+Monthly salary records work.
+Daily wage calculations work.
+Product-specific commission works.
+Commission records are traceable to invoices.
+Employee payments and advances are recorded.
+Accounting
+Customer ledgers are accurate.
+Supplier ledgers are accurate.
+Cash and bank accounts reconcile.
+Automatic journal entries balance.
+Financial statements are generated.
+Posted accounting transactions cannot be silently modified.
+Security and Audit
+Permissions are enforced on the backend.
+Financial operations are protected.
+Sensitive actions are audited.
+Duplicate requests are safely handled.
+Failed transactions do not leave inconsistent inventory or accounting records.
+27. Open Business Decisions and Assumptions
+The following decisions must be explicitly validated. An AI development agent must not silently invent these business rules.
+ID
+Decision
+Current Recommendation
+Status
+BD-001
+Stock costing method
+Moving weighted average
+Proposed
+BD-002
+Batch and expiry tracking
+Configurable per product
+Proposed
+BD-003
+Below-minimum selling price
+Permission-based override with reason
+Proposed
+BD-004
+Commission on credit sales
+Define whether invoiced or collected
+Pending
+BD-005
+Commission after returns
+Reverse/recalculate affected commission
+Proposed
+BD-006
+Customer credit limits
+Configurable limits
+Proposed
+BD-007
+Order stock reservation
+Define reservation and fulfillment stages
+Pending
+BD-008
+Stock loading acknowledgement
+No salesman approval required
+Confirmed
+BD-009
+Shared vehicle inventory
+Shared trip inventory with individual sales attribution
+Proposed
+BD-010
+Offline inventory conflicts
+Server validation and manual exception resolution
+Proposed
+BD-011
+Supplier payment tracking
+Basic payable tracking
+Proposed
+BD-012
+Payment methods
+Cash, bank, Easypaisa, JazzCash, configurable
+Proposed
+BD-013
+Salary calculation
+Basic salary and payment records
+Confirmed in principle
+BD-014
+Trip settlement approval
+Warehouse manager/authorized administrator
+Proposed
+BD-015
+Product repackaging
+Separate stock conversion workflow if needed
+Pending
+BD-016
+Tax and FBR requirements
+Excluded until confirmed
+Pending
+BD-017
+Multiple mobile devices sharing stock
+Support shared stock with server-side concurrency validation
+Proposed
+28. Instructions for AI Development Agents
+This PRD is the primary business requirements reference for Spriceven.
+Any AI coding agent working on the project must follow these instructions.
+Read this PRD before implementing features.
+Do not invent business rules where a decision is marked Pending.
+Ask for clarification or propose a documented assumption.
+Do not implement out-of-scope modules without explicit authorization.
+Follow the defined role and permission requirements.
+Preserve inventory transaction history.
+Preserve historical sales prices and cost snapshots.
+Ensure financial transactions are auditable.
+Never update inventory through untracked direct balance modifications.
+Do not allow unbalanced posted accounting entries.
+Implement offline synchronization with idempotency protection.
+Never silently discard offline-created transactions.
+Ensure multiple salesmen can safely share vehicle inventory.
+Keep business logic in the backend rather than relying on frontend validation.
+Use database transactions for inventory and financial operations.
+Write automated tests for critical business rules.
+Follow existing project architecture and coding conventions.
+Do not introduce unnecessary abstractions or overengineer simple modules.
+Maintain documentation when business rules or architectural decisions change.
+Report implemented features, changed files, database changes, tests, unresolved issues and deviations after each development task.
+The AI agent must work incrementally, completing and validating one development milestone before moving to dependent milestones.
+29. Product Success Criteria
+Spriceven will be successful when the business can operate its primary distribution workflows through the system without relying on disconnected spreadsheets or manual calculations.
+The owner should be able to answer:
+How much inventory do we currently own?
+Where is each product located?
+How much did each product cost?
+What is its current selling price?
+How much did we sell today?
+Which distributors owe us money?
+How much stock did each salesman receive?
+How much did each salesman sell?
+How much stock did each vehicle return?
+Which employees generated the most sales?
+How much commission does each salesman earn?
+How much money was collected?
+How much money remains outstanding?
+How much did each trip cost?
+What was the actual gross profit?
+How much cash and bank balance does the business have?
+What is the business's overall financial position?
+The system must provide reliable, traceable answers to these questions.
+End of Document
+Spriceven PRD v1.0
+This document establishes the initial functional and business scope. Detailed technical architecture, database schema, API contracts, synchronization protocol, and implementation-specific design decisions should be documented separately and must remain consistent with this PRD.

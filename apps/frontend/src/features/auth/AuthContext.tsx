@@ -63,6 +63,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await logoutMutation.mutateAsync()
   }
 
+  const hasPermission = (permission: string): boolean =>
+    !!user && (user.is_owner || user.permissions.includes(permission))
+
+  const hasAnyPermission = (permissions: string[]): boolean =>
+    permissions.some((permission) => hasPermission(permission))
+
+  const hasRole = (slug: string): boolean =>
+    !!user && user.roles.some((role) => role.slug === slug)
+
   return (
     <AuthContext.Provider
       value={{
@@ -72,6 +81,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         logout,
+        hasPermission,
+        hasAnyPermission,
+        hasRole,
       }}
     >
       {children}

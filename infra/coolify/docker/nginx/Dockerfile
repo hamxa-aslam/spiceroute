@@ -1,19 +1,19 @@
 ###############################################################################
-# ThinkCode Full-Stack Template — Nginx Gateway Dockerfile (Coolify / Traefik-aware)
+# Spice Route â€” Nginx Gateway Dockerfile (Coolify / Traefik-aware)
 #
 # Multi-stage build:
 #   Stage 1 (builder): Build React 19 + Tailwind CSS frontend with Node 22
 #   Stage 2 (production): Nginx 1.27 + static assets + reverse proxy
 ###############################################################################
 
-# ─── Stage 1: Build React Frontend ──────────────────────────────────────────
+# â”€â”€â”€ Stage 1: Build React Frontend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FROM node:22-alpine AS builder
 
 WORKDIR /build
 
 # Accept build-time env vars for Vite
 ARG VITE_API_URL="/api/v1"
-ARG VITE_APP_NAME="ThinkCode"
+ARG VITE_APP_NAME="Spice Route"
 ARG VITE_APP_VERSION="1.0.0"
 
 ENV VITE_API_URL=$VITE_API_URL
@@ -29,7 +29,7 @@ RUN npm install --no-audit --no-fund
 COPY apps/frontend/ .
 RUN npm run build
 
-# ─── Stage 2: Production Nginx Gateway ───────────────────────────────────────
+# â”€â”€â”€ Stage 2: Production Nginx Gateway â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FROM nginx:1.27-alpine AS production
 
 # Remove default nginx config

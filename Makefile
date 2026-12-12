@@ -1,4 +1,4 @@
-# ThinkCode Full-Stack Template — Developer Makefile
+# Spice Route â€” Developer Makefile
 
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml
 COMPOSE_PROD = docker compose --env-file .env -f infra/docker-compose.yml
@@ -6,7 +6,7 @@ COMPOSE_PROD = docker compose --env-file .env -f infra/docker-compose.yml
 .PHONY: help setup up up-deps down restart logs ps migrate seed test test-backend test-frontend build dev-frontend dev-backend shell-backend shell-frontend clean
 
 help:
-	@echo "ThinkCode Full-Stack Template"
+	@echo "Spice Route"
 	@echo "=============================="
 	@echo "Available commands:"
 	@echo "  make setup          - Initialize local development environment (.env, composer, npm, key)"
@@ -28,7 +28,7 @@ help:
 	@echo "  make clean          - Clean local build artifacts, caches, and test logs"
 
 setup:
-	@echo "==> Setting up ThinkCode Full-Stack Template..."
+	@echo "==> Setting up Spice Route..."
 	@test -f .env || cp .env.example .env
 	@test -f apps/backend/.env || cp apps/backend/.env.example apps/backend/.env
 	@test -f apps/frontend/.env || cp apps/frontend/.env.example apps/frontend/.env

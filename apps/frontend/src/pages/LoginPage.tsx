@@ -1,27 +1,35 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Layers, KeyRound, Sparkles } from 'lucide-react'
+import { ArrowRight, KeyRound, Sparkles } from 'lucide-react'
 import { useAuth } from '../features/auth/useAuth'
+import { useI18n } from '../features/i18n/I18nContext'
 import { ApiError } from '../lib/api/client'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
 import { Alert } from '../components/ui/Alert'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/Card'
+import { AuthLayout } from '../components/layout/AuthLayout'
 
-const loginSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Must be a valid email address'),
-  password: z.string().min(1, 'Password is required'),
-})
+type LoginFormValues = { email: string; password: string }
 
-type LoginFormValues = z.infer<typeof loginSchema>
+const DEMO_EMAIL = 'admin@spiceroute.dev'
 
 export function LoginPage() {
   const { login } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
+
+  const loginSchema = useMemo(
+    () =>
+      z.object({
+        email: z.string().min(1, t('auth.emailRequired')).email(t('auth.emailInvalid')),
+        password: z.string().min(1, t('auth.passwordRequired')),
+      }),
+    [t],
+  )
 
   const {
     register,
@@ -45,96 +53,96 @@ export function LoginPage() {
       if (err instanceof ApiError) {
         setServerError(err.message)
       } else {
-        setServerError('An unexpected error occurred during login.')
+        setServerError(t('auth.unexpectedError'))
       }
     }
   }
 
   const fillDemoCredentials = () => {
-    setValue('email', 'admin@thinkcode.dev', { shouldValidate: true })
+    setValue('email', DEMO_EMAIL, { shouldValidate: true })
     setValue('password', 'password', { shouldValidate: true })
     setServerError(null)
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex w-12 h-12 rounded-xl bg-blue-600 text-white items-center justify-center shadow-md">
-            <Layers className="w-6 h-6" />
+    <AuthLayout
+      eyebrow={t('auth.administration')}
+      title={t('auth.signInTitle')}
+      subtitle={t('auth.signInSubtitle')}
+      footer={
+        <span>
+          {t('auth.needAccount')}{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-chili underline-offset-4 hover:underline"
+          >
+            {t('auth.createOne')}
+          </Link>
+        </span>
+      }
+    >
+      <div className="rounded-card border border-line bg-surface p-6 shadow-card sm:p-7">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-saffron-soft text-[#8a5207] ring-1 ring-inset ring-saffron/25">
+            <KeyRound className="h-5 w-5" strokeWidth={1.9} />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-ink">{t('auth.secureSession')}</p>
+            <p className="text-[11px] text-muted">{t('auth.sanctum')}</p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            ThinkCode Template
-          </h1>
-          <p className="text-sm text-slate-500">
-            Sign in with your account to access the dashboard
-          </p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign In</CardTitle>
-            <CardDescription>
-              First-party Sanctum SPA cookie authentication
-            </CardDescription>
-          </CardHeader>
+        {serverError && (
+          <Alert variant="destructive" className="mb-5">
+            {serverError}
+          </Alert>
+        )}
 
-          <CardContent className="space-y-4">
-            {serverError && (
-              <Alert variant="destructive">{serverError}</Alert>
-            )}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Input
+            label={t('auth.email')}
+            type="email"
+            placeholder="you@spiceroute.dev"
+            autoComplete="email"
+            error={errors.email?.message}
+            {...register('email')}
+          />
 
-            <form id="login-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <Input
-                label="Email address"
-                type="email"
-                placeholder="developer@thinkcode.dev"
-                autoComplete="email"
-                error={errors.email?.message}
-                {...register('email')}
-              />
+          <Input
+            label={t('auth.password')}
+            type="password"
+            placeholder={t('auth.passwordPlaceholder')}
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register('password')}
+          />
 
-              <Input
-                label="Password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="current-password"
-                error={errors.password?.message}
-                {...register('password')}
-              />
+          <Button type="submit" className="mt-2 w-full" size="lg" isLoading={isSubmitting}>
+            {t('auth.signIn')}
+            {!isSubmitting && <ArrowRight className="h-4 w-4 rtl:rotate-180" />}
+          </Button>
+        </form>
 
-              <Button
-                type="submit"
-                className="w-full"
-                isLoading={isSubmitting}
-              >
-                <KeyRound className="w-4 h-4 mr-2" />
-                Sign In
-              </Button>
-            </form>
-
-            <div className="pt-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={fillDemoCredentials}
-                className="w-full text-xs text-slate-600 border border-slate-200"
-              >
-                <Sparkles className="w-3.5 h-3.5 mr-1.5 text-blue-600" />
-                Fill Demo Credentials (admin@thinkcode.dev)
-              </Button>
+        <div className="mt-5 rounded-lg border border-dashed border-line bg-cream/60 p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-[11px] leading-relaxed text-muted">
+              <span className="font-semibold text-ink">{t('auth.devAccess')}</span>
+              <br />
+              {DEMO_EMAIL}
             </div>
-          </CardContent>
-
-          <CardFooter className="justify-center border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <span>Don't have an account? </span>
-            <Link to="/register" className="ml-1 font-semibold text-blue-600 hover:underline">
-              Create an account
-            </Link>
-          </CardFooter>
-        </Card>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={fillDemoCredentials}
+              className="shrink-0"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {t('auth.fillDemo')}
+            </Button>
+          </div>
+        </div>
       </div>
-    </div>
+    </AuthLayout>
   )
 }

@@ -1,8 +1,17 @@
+export interface RoleSummary {
+  id: number
+  name: string
+  slug: string
+}
+
 export interface User {
   id: number
   name: string
   email: string
   email_verified_at: string | null
+  roles: RoleSummary[]
+  permissions: string[]
+  is_owner: boolean
   created_at: string
   updated_at: string
 }
@@ -27,4 +36,3 @@ export interface AuthResponse {
   token?: string
   token_type?: string
 }
-

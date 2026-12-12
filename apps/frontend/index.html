@@ -1,10 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="theme-color" content="#1F1A17" />
+    <meta
+      name="description"
+      content="Spice Route - wholesale distribution ERP for inventory, sales, field distribution, employees and finance."
+    />
+    <meta name="application-name" content="Spice Route" />
+    <meta name="apple-mobile-web-app-title" content="Spice Route" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Spice Route - Wholesale Distribution ERP</title>
+    <script>
+      (function () {
+        try {
+          var locale = localStorage.getItem('spiceroute.locale');
+          if (locale === 'ur') {
+            document.documentElement.lang = 'ur';
+            document.documentElement.dir = 'rtl';
+            document.documentElement.dataset.locale = 'ur';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

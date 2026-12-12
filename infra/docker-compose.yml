@@ -1,5 +1,5 @@
 ###############################################################################
-# ThinkCode Full-Stack Template — Docker Compose Stack
+# Spice Route â€” Docker Compose Stack
 #
 # Services:
 #   - nginx:     Nginx Gateway + React SPA static files + FastCGI reverse proxy
@@ -15,22 +15,22 @@
 ###############################################################################
 
 services:
-  # ── Nginx Gateway & React SPA ─────────────────────────────────────────────
+  # â”€â”€ Nginx Gateway & React SPA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   nginx:
     build:
       context: ..
       dockerfile: infra/coolify/docker/nginx/Dockerfile
       args:
         VITE_API_URL: "/api/v1"
-        VITE_APP_NAME: "${APP_NAME:-ThinkCode}"
+        VITE_APP_NAME: "${APP_NAME:-Spice Route}"
     restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
     volumes:
-      - thinkcode_storage:/var/www/backend/storage/app/public:ro
+      - spiceroute_storage:/var/www/backend/storage/app/public:ro
     networks:
-      - thinkcode_network
+      - spiceroute_network
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
       interval: 10s
@@ -40,7 +40,7 @@ services:
     labels:
       - "traefik.enable=true"
 
-  # ── Laravel 13 API Backend (PHP 8.4-FPM) ──────────────────────────────────
+  # â”€â”€ Laravel 13 API Backend (PHP 8.4-FPM) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   backend:
     build:
       context: ..
@@ -49,21 +49,21 @@ services:
     labels:
       - "traefik.enable=false"
     environment:
-      APP_NAME: "${APP_NAME:-ThinkCode}"
+      APP_NAME: "${APP_NAME:-Spice Route}"
       APP_ENV: "${APP_ENV:-production}"
       APP_KEY: "${APP_KEY:-}"
       APP_DEBUG: "${APP_DEBUG:-false}"
       APP_URL: "${APP_URL:-http://localhost:8080}"
       FRONTEND_URL: "${FRONTEND_URL:-http://localhost:8080}"
-      SANCTUM_STATEFUL_DOMAINS: "${SANCTUM_STATEFUL_DOMAINS:-localhost:8080,localhost:5173,localhost:3000,127.0.0.1:8080,127.0.0.1:5173}"
+      SANCTUM_STATEFUL_DOMAINS: "${SANCTUM_STATEFUL_DOMAINS:-localhost:8080,localhost:5173,localhost:5174,localhost:3000,127.0.0.1:8080,127.0.0.1:5173,127.0.0.1:5174,127.0.0.1:3000}"
 
       # Database
       DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
       DB_HOST: "${DB_HOST:-postgres}"
       DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-thinkcode}"
-      DB_USERNAME: "${DB_USERNAME:-thinkcode_user}"
-      DB_PASSWORD: "${DB_PASSWORD:-thinkcode_db_secret}"
+      DB_DATABASE: "${DB_DATABASE:-spiceroute}"
+      DB_USERNAME: "${DB_USERNAME:-spiceroute_user}"
+      DB_PASSWORD: "${DB_PASSWORD:-spiceroute_db_secret}"
 
       # Cache / Session / Queue
       CACHE_STORE: "${CACHE_STORE:-redis}"
@@ -74,7 +74,7 @@ services:
       # Redis
       REDIS_HOST: "${REDIS_HOST:-redis}"
       REDIS_PORT: "${REDIS_PORT:-6379}"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-thinkcode_redis_secret}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-spiceroute_redis_secret}"
       REDIS_CLIENT: "${REDIS_CLIENT:-phpredis}"
 
       # Logging & Storage
@@ -89,8 +89,8 @@ services:
       MAIL_USERNAME: "${MAIL_USERNAME:-}"
       MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
       MAIL_ENCRYPTION: "${MAIL_ENCRYPTION:-null}"
-      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-noreply@thinkcode.dev}"
-      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-ThinkCode}"
+      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-noreply@spiceroute.dev}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-Spice Route}"
 
       # Entrypoint Flags (Production defaults: fail-safe and deterministic)
       RUN_MIGRATIONS: "${RUN_MIGRATIONS:-false}"
@@ -100,9 +100,9 @@ services:
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}"
       ALLOW_REGISTRATION: "${ALLOW_REGISTRATION:-true}"
     volumes:
-      - thinkcode_storage:/var/www/backend/storage/app/public
+      - spiceroute_storage:/var/www/backend/storage/app/public
     networks:
-      - thinkcode_network
+      - spiceroute_network
     depends_on:
       postgres:
         condition: service_healthy
@@ -115,7 +115,7 @@ services:
       retries: 5
       start_period: 15s
 
-  # ── Laravel Queue Worker ───────────────────────────────────────────────────
+  # â”€â”€ Laravel Queue Worker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   queue:
     build:
       context: ..
@@ -125,29 +125,29 @@ services:
     labels:
       - "traefik.enable=false"
     environment:
-      APP_NAME: "${APP_NAME:-ThinkCode}"
+      APP_NAME: "${APP_NAME:-Spice Route}"
       APP_ENV: "${APP_ENV:-production}"
       APP_KEY: "${APP_KEY:-}"
       APP_DEBUG: "${APP_DEBUG:-false}"
       DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
       DB_HOST: "${DB_HOST:-postgres}"
       DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-thinkcode}"
-      DB_USERNAME: "${DB_USERNAME:-thinkcode_user}"
-      DB_PASSWORD: "${DB_PASSWORD:-thinkcode_db_secret}"
+      DB_DATABASE: "${DB_DATABASE:-spiceroute}"
+      DB_USERNAME: "${DB_USERNAME:-spiceroute_user}"
+      DB_PASSWORD: "${DB_PASSWORD:-spiceroute_db_secret}"
       CACHE_STORE: "${CACHE_STORE:-redis}"
       QUEUE_CONNECTION: "${QUEUE_CONNECTION:-redis}"
       REDIS_HOST: "${REDIS_HOST:-redis}"
       REDIS_PORT: "${REDIS_PORT:-6379}"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-thinkcode_redis_secret}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-spiceroute_redis_secret}"
       RUN_MIGRATIONS: "false"
       RUN_SEED: "false"
       RUN_CACHE: "false"
       GENERATE_APP_KEY: "false"
     volumes:
-      - thinkcode_storage:/var/www/backend/storage/app/public
+      - spiceroute_storage:/var/www/backend/storage/app/public
     networks:
-      - thinkcode_network
+      - spiceroute_network
     depends_on:
       backend:
         condition: service_healthy
@@ -160,7 +160,7 @@ services:
       retries: 3
       start_period: 10s
 
-  # ── Laravel Task Scheduler ────────────────────────────────────────────────
+  # â”€â”€ Laravel Task Scheduler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   scheduler:
     build:
       context: ..
@@ -170,29 +170,29 @@ services:
     labels:
       - "traefik.enable=false"
     environment:
-      APP_NAME: "${APP_NAME:-ThinkCode}"
+      APP_NAME: "${APP_NAME:-Spice Route}"
       APP_ENV: "${APP_ENV:-production}"
       APP_KEY: "${APP_KEY:-}"
       APP_DEBUG: "${APP_DEBUG:-false}"
       DB_CONNECTION: "${DB_CONNECTION:-pgsql}"
       DB_HOST: "${DB_HOST:-postgres}"
       DB_PORT: "${DB_PORT:-5432}"
-      DB_DATABASE: "${DB_DATABASE:-thinkcode}"
-      DB_USERNAME: "${DB_USERNAME:-thinkcode_user}"
-      DB_PASSWORD: "${DB_PASSWORD:-thinkcode_db_secret}"
+      DB_DATABASE: "${DB_DATABASE:-spiceroute}"
+      DB_USERNAME: "${DB_USERNAME:-spiceroute_user}"
+      DB_PASSWORD: "${DB_PASSWORD:-spiceroute_db_secret}"
       CACHE_STORE: "${CACHE_STORE:-redis}"
       QUEUE_CONNECTION: "${QUEUE_CONNECTION:-redis}"
       REDIS_HOST: "${REDIS_HOST:-redis}"
       REDIS_PORT: "${REDIS_PORT:-6379}"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-thinkcode_redis_secret}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-spiceroute_redis_secret}"
       RUN_MIGRATIONS: "false"
       RUN_SEED: "false"
       RUN_CACHE: "false"
       GENERATE_APP_KEY: "false"
     volumes:
-      - thinkcode_storage:/var/www/backend/storage/app/public
+      - spiceroute_storage:/var/www/backend/storage/app/public
     networks:
-      - thinkcode_network
+      - spiceroute_network
     depends_on:
       backend:
         condition: service_healthy
@@ -205,55 +205,55 @@ services:
       retries: 3
       start_period: 10s
 
-  # ── PostgreSQL Database ────────────────────────────────────────────────────
+  # â”€â”€ PostgreSQL Database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     labels:
       - "traefik.enable=false"
     environment:
-      POSTGRES_DB: "${DB_DATABASE:-thinkcode}"
-      POSTGRES_USER: "${DB_USERNAME:-thinkcode_user}"
-      POSTGRES_PASSWORD: "${DB_PASSWORD:-thinkcode_db_secret}"
+      POSTGRES_DB: "${DB_DATABASE:-spiceroute}"
+      POSTGRES_USER: "${DB_USERNAME:-spiceroute_user}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-spiceroute_db_secret}"
     volumes:
-      - thinkcode_db_data:/var/lib/postgresql/data
+      - spiceroute_db_data:/var/lib/postgresql/data
     networks:
-      - thinkcode_network
+      - spiceroute_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-thinkcode_user} -d ${DB_DATABASE:-thinkcode}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-spiceroute_user} -d ${DB_DATABASE:-spiceroute}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
 
-  # ── Redis Cache & Queue Broker ─────────────────────────────────────────────
+  # â”€â”€ Redis Cache & Queue Broker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   redis:
     image: redis:7-alpine
     restart: unless-stopped
     labels:
       - "traefik.enable=false"
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-thinkcode_redis_secret}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-spiceroute_redis_secret}"]
     volumes:
-      - thinkcode_redis_data:/data
+      - spiceroute_redis_data:/data
     networks:
-      - thinkcode_network
+      - spiceroute_network
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-thinkcode_redis_secret}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-spiceroute_redis_secret}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
 
-# ── Volumes ─────────────────────────────────────────────────────────────────
+# â”€â”€ Volumes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 volumes:
-  thinkcode_db_data:
+  spiceroute_db_data:
     driver: local
-  thinkcode_redis_data:
+  spiceroute_redis_data:
     driver: local
-  thinkcode_storage:
+  spiceroute_storage:
     driver: local
 
-# ── Networks ────────────────────────────────────────────────────────────────
+# â”€â”€ Networks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 networks:
-  thinkcode_network:
+  spiceroute_network:
     driver: bridge

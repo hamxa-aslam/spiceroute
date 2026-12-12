@@ -1,12 +1,12 @@
 ###############################################################################
-# ThinkCode Full-Stack Template — Laravel 13 / PHP 8.4-FPM Dockerfile
+# Spice Route â€” Laravel 13 / PHP 8.4-FPM Dockerfile
 #
 # Multi-stage build:
 #   Stage 1 (composer): Install production PHP dependencies
 #   Stage 2 (production): PHP 8.4-FPM on Alpine with PostgreSQL and Redis
 ###############################################################################
 
-# ─── Stage 1: Composer Dependencies ─────────────────────────────────────────
+# â”€â”€â”€ Stage 1: Composer Dependencies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FROM composer:2 AS composer
 
 WORKDIR /app
@@ -23,7 +23,7 @@ RUN composer install \
         --no-scripts \
         --ignore-platform-reqs
 
-# ─── Stage 2: Production PHP-FPM ────────────────────────────────────────────
+# â”€â”€â”€ Stage 2: Production PHP-FPM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FROM php:8.4-fpm-alpine AS production
 
 # Install system dependencies
@@ -62,8 +62,8 @@ RUN install-php-extensions \
         redis
 
 # Copy custom php.ini and php-fpm pool configuration
-COPY infra/coolify/docker/php/php.ini /usr/local/etc/php/conf.d/zz-thinkcode.ini
-COPY infra/coolify/docker/php/zz-thinkcode.conf /usr/local/etc/php-fpm.d/zz-thinkcode.conf
+COPY ["infra/coolify/docker/php/php.ini", "/usr/local/etc/php/conf.d/zz-spiceroute.ini"]
+COPY ["infra/coolify/docker/php/zz-thinkcode.conf", "/usr/local/etc/php-fpm.d/zz-spiceroute.conf"]
 
 # Set application directory
 WORKDIR /var/www/backend

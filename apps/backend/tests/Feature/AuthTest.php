@@ -12,11 +12,13 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_register_with_valid_data(): void
+    public function test_user_can_register_with_valid_data_when_explicitly_enabled(): void
     {
+        config(['auth.registration_enabled' => true]);
+
         $payload = [
             'name' => 'Alice Engineer',
-            'email' => 'alice@thinkcode.dev',
+            'email' => 'alice@spiceroute.dev',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
         ];
@@ -34,13 +36,15 @@ class AuthTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'alice@thinkcode.dev',
+            'email' => 'alice@spiceroute.dev',
             'name' => 'Alice Engineer',
         ]);
     }
 
-    public function test_registration_validation_fails_with_invalid_input(): void
+    public function test_registration_validation_fails_with_invalid_input_when_enabled(): void
     {
+        config(['auth.registration_enabled' => true]);
+
         $response = $this->postJson('/api/v1/auth/register', [
             'name' => '',
             'email' => 'not-an-email',
@@ -52,15 +56,63 @@ class AuthTest extends TestCase
             ->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
+    public function test_registration_is_disabled_by_default(): void
+    {
+        // Secure default: registration must be blocked unless explicitly enabled.
+        // Force the config value to the secure default so this test is deterministic
+        // even when a local .env enables registration for demo use.
+        config(['auth.registration_enabled' => false]);
+
+        $payload = [
+            'name' => 'Default Blocked',
+            'email' => 'default-blocked@spiceroute.dev',
+            'password' => 'SecurePass123!',
+            'password_confirmation' => 'SecurePass123!',
+        ];
+
+        $response = $this->postJson('/api/v1/auth/register', $payload);
+
+        $response->assertStatus(403)->assertJson(['message' => 'Registration is disabled.']);
+        $this->assertDatabaseMissing('users', ['email' => 'default-blocked@spiceroute.dev']);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_registration_rate_limiting_triggers_after_max_attempts(): void
+    {
+        config(['auth.registration_enabled' => true]);
+
+        // Use the same email+IP bucket (limiter key is email|ip). First request may
+        // create the user; subsequent requests may fail validation, but all must count
+        // against the same throttle bucket.
+        $payload = [
+            'name' => 'Rate Limited',
+            'email' => 'rate-limit@spiceroute.dev',
+            'password' => 'SecurePass123!',
+            'password_confirmation' => 'SecurePass123!',
+        ];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/v1/auth/register', $payload);
+        }
+
+        $response = $this->postJson('/api/v1/auth/register', $payload);
+
+        $response->assertStatus(429)->assertJson([
+            'message' => 'Too many registration attempts. Please try again later.',
+        ]);
+        // At most the first request could have created the user; no extra users.
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_user_can_login_with_valid_credentials(): void
     {
         $user = User::factory()->create([
-            'email' => 'bob@thinkcode.dev',
+            'email' => 'bob@spiceroute.dev',
             'password' => Hash::make('SecretPass123!'),
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email' => 'bob@thinkcode.dev',
+            'email' => 'bob@spiceroute.dev',
             'password' => 'SecretPass123!',
         ]);
 
@@ -68,7 +120,7 @@ class AuthTest extends TestCase
             ->assertJson([
                 'user' => [
                     'id' => $user->id,
-                    'email' => 'bob@thinkcode.dev',
+                    'email' => 'bob@spiceroute.dev',
                 ],
                 'message' => 'Authentication successful.',
             ]);
@@ -77,12 +129,12 @@ class AuthTest extends TestCase
     public function test_login_fails_with_invalid_credentials(): void
     {
         User::factory()->create([
-            'email' => 'carol@thinkcode.dev',
+            'email' => 'carol@spiceroute.dev',
             'password' => Hash::make('SecretPass123!'),
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email' => 'carol@thinkcode.dev',
+            'email' => 'carol@spiceroute.dev',
             'password' => 'WrongPassword!',
         ]);
 
@@ -93,7 +145,7 @@ class AuthTest extends TestCase
     public function test_authenticated_user_can_access_me_endpoint(): void
     {
         $user = User::factory()->create([
-            'email' => 'dan@thinkcode.dev',
+            'email' => 'dan@spiceroute.dev',
         ]);
 
         Sanctum::actingAs($user);
@@ -104,7 +156,7 @@ class AuthTest extends TestCase
             ->assertJson([
                 'user' => [
                     'id' => $user->id,
-                    'email' => 'dan@thinkcode.dev',
+                    'email' => 'dan@spiceroute.dev',
                 ],
             ]);
     }
@@ -135,7 +187,7 @@ class AuthTest extends TestCase
 
     public function test_login_rate_limiting_triggers_after_max_attempts(): void
     {
-        $email = 'bruteforce@thinkcode.dev';
+        $email = 'bruteforce@spiceroute.dev';
 
         // Perform 5 failed attempts (allowed threshold)
         for ($i = 0; $i < 5; $i++) {
@@ -163,7 +215,7 @@ class AuthTest extends TestCase
 
         $payload = [
             'name' => 'Eve Attacker',
-            'email' => 'eve@thinkcode.dev',
+            'email' => 'eve@spiceroute.dev',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
         ];
@@ -176,22 +228,39 @@ class AuthTest extends TestCase
             ]);
 
         $this->assertDatabaseMissing('users', [
-            'email' => 'eve@thinkcode.dev',
+            'email' => 'eve@spiceroute.dev',
         ]);
+    }
+
+    public function test_registration_remains_blocked_when_disabled_in_production_env(): void
+    {
+        // Simulate production config (explicitly disabled, production app env).
+        config(['app.env' => 'production', 'auth.registration_enabled' => false]);
+
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Prod Attacker',
+            'email' => 'prod@spiceroute.dev',
+            'password' => 'SecurePass123!',
+            'password_confirmation' => 'SecurePass123!',
+        ]);
+
+        $response->assertStatus(403)->assertJson(['message' => 'Registration is disabled.']);
+        $this->assertDatabaseMissing('users', ['email' => 'prod@spiceroute.dev']);
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_login_failure_does_not_reveal_user_existence(): void
     {
         // Non-existent email
         $responseNonExistent = $this->postJson('/api/v1/auth/login', [
-            'email' => 'doesnotexist@thinkcode.dev',
+            'email' => 'doesnotexist@spiceroute.dev',
             'password' => 'RandomPassword123!',
         ]);
 
         // Existing email with wrong password
-        User::factory()->create(['email' => 'exists@thinkcode.dev']);
+        User::factory()->create(['email' => 'exists@spiceroute.dev']);
         $responseExisting = $this->postJson('/api/v1/auth/login', [
-            'email' => 'exists@thinkcode.dev',
+            'email' => 'exists@spiceroute.dev',
             'password' => 'WrongPassword123!',
         ]);
 
@@ -204,4 +273,3 @@ class AuthTest extends TestCase
         );
     }
 }
-

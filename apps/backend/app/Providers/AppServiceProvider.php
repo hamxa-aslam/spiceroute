@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,9 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Rate limiter for authentication attempts (email + IP)
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = strtolower((string) $request->input('email')).'|'.$request->ip();
+
             return Limit::perMinute(5)->by($throttleKey)->response(function () {
                 return response()->json([
                     'message' => 'Too many login attempts. Please try again later.',
@@ -34,20 +35,36 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
-        // Rate limiter for personal access token issuance
         RateLimiter::for('tokens', function (Request $request) {
             $throttleKey = strtolower((string) $request->input('email')).'|'.$request->ip();
+
             return Limit::perMinute(5)->by($throttleKey)->response(function () {
                 return response()->json([
-                    'message' => 'Too many token generation attempts. Please try again later.',
+                    'message' => 'Too many token requests. Please try again later.',
                 ], 429);
             });
         });
 
-        // Demonstration Gate for authorization foundation
-        Gate::define('view-admin-dashboard', function (User $user) {
-            return str_ends_with($user->email, '@thinkcode.dev')
-                || $user->email === 'admin@thinkcode.dev';
+        RateLimiter::for('register', function (Request $request) {
+            $throttleKey = strtolower((string) $request->input('email')).'|'.$request->ip();
+
+            return Limit::perMinute(5)->by($throttleKey)->response(function () {
+                return response()->json([
+                    'message' => 'Too many registration attempts. Please try again later.',
+                ], 429);
+            });
+        });
+
+        // Backend authority: every ability is granted only by a persisted permission
+        // (or the Owner role). Frontend visibility never grants access.
+        Gate::before(function (User $user, string $ability): ?bool {
+            // Only named permissions bypass policies; policy methods such as
+            // `delete` or `syncPermissions` must still run their invariant checks.
+            if (! in_array($ability, PermissionCatalog::names(), true)) {
+                return null;
+            }
+
+            return $user->hasPermission($ability) ? true : null;
         });
     }
 }

@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertCircle, RotateCcw } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { BrandMark } from '../brand/BrandMark'
 
 interface Props {
   children: ReactNode
@@ -38,23 +39,25 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-          <div className="max-w-md w-full rounded-xl border border-red-200 bg-white p-6 shadow-sm text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-red-100 flex items-center justify-center text-red-600">
-              <AlertCircle className="w-6 h-6" />
+        <div className="flex min-h-screen items-center justify-center bg-cream p-4">
+          <div className="w-full max-w-md space-y-4 rounded-card border border-line bg-surface p-6 text-center shadow-card">
+            <BrandMark className="mx-auto" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+              <AlertCircle className="h-6 w-6" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900">Application Error</h2>
-            <p className="text-sm text-slate-600">
-              An unexpected error occurred while rendering this interface.
+            <h2 className="font-display text-xl font-semibold text-ink">Application error</h2>
+            <p className="text-sm leading-relaxed text-muted">
+              An unexpected error occurred while rendering this interface. Your data has not
+              been changed.
             </p>
             {this.state.error && (
-              <pre className="text-left text-xs bg-slate-100 p-3 rounded-lg text-slate-700 overflow-x-auto">
+              <pre className="overflow-x-auto rounded-lg border border-line bg-cream p-3 text-left text-xs text-body">
                 {this.state.error.message}
               </pre>
             )}
             <Button onClick={this.handleReset} className="w-full">
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Reload Page
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Reload page
             </Button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 ###############################################################################
-# ThinkCode Full-Stack Template — Local Development Compose Override
+# Spice Route — Local Development Compose Override
 #
 # Usage:
 #   docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up -d
@@ -16,6 +16,18 @@ services:
       APP_ENV: "local"
       APP_DEBUG: "true"
       RUN_MIGRATIONS: "true"
+      GENERATE_APP_KEY: "true"
+
+  queue:
+    environment:
+      APP_ENV: "local"
+      APP_DEBUG: "true"
+      GENERATE_APP_KEY: "true"
+
+  scheduler:
+    environment:
+      APP_ENV: "local"
+      APP_DEBUG: "true"
       GENERATE_APP_KEY: "true"
 
   postgres:

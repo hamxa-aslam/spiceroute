@@ -26,7 +26,7 @@ describe('Button Component', () => {
 
   it('applies variant styling', () => {
     const { container } = render(<Button variant="destructive">Delete</Button>)
-    expect(container.firstChild).toHaveClass('bg-red-600')
+    expect(container.firstChild).toHaveClass('bg-danger')
   })
 })
 

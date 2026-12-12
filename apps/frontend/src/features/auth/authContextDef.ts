@@ -8,7 +8,9 @@ export interface AuthContextType {
   login: (credentials: LoginCredentials) => Promise<AuthResponse>
   register: (data: RegisterData) => Promise<AuthResponse>
   logout: () => Promise<void>
+  hasPermission: (permission: string) => boolean
+  hasAnyPermission: (permissions: string[]) => boolean
+  hasRole: (slug: string) => boolean
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
-

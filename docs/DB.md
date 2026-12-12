@@ -1,8 +1,8 @@
-# ThinkCode Full-Stack Template — Database Architecture & Operations
+# Spice Route — Database Architecture & Operations
 
 ## 1. Database Overview
 
-The ThinkCode starter template uses **PostgreSQL 17** (pinned Alpine image `postgres:17-alpine`) as its primary relational database.
+Spice Route uses **PostgreSQL 17** (pinned Alpine image `postgres:17-alpine`) as its primary relational database.
 
 - **Engine:** PostgreSQL 17.x
 - **Collation / Encoding:** UTF-8
@@ -69,7 +69,7 @@ php artisan migrate --force
 ```
 
 ### Seeding Baseline Data
-Seeds default developer account in local and testing environments only (`admin@thinkcode.dev` / `password`):
+Seeds default developer account in local and testing environments only (`admin@spiceroute.dev` / `password`):
 ```bash
 make seed
 ```
@@ -86,10 +86,10 @@ To create a compressed binary dump of the PostgreSQL database:
 ```bash
 # Export compressed backup
 docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres \
-  pg_dump -U thinkcode_user -F c -b -v -f /tmp/thinkcode_backup.dump thinkcode
+  pg_dump -U thinkcode_user -F c -b -v -f /tmp/spiceroute_backup.dump thinkcode
 
 # Copy backup out of container to host
-docker compose --env-file .env -f infra/docker-compose.yml cp postgres:/tmp/thinkcode_backup.dump ./backups/$(date +%Y%m%d_%H%M%S)_thinkcode.dump
+docker compose --env-file .env -f infra/docker-compose.yml cp postgres:/tmp/spiceroute_backup.dump ./backups/$(date +%Y%m%d_%H%M%S)_spiceroute.dump
 ```
 
 ### Database Restoration via `pg_restore`

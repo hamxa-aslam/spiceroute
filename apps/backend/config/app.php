@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Karachi'),
 
     /*
     |--------------------------------------------------------------------------
@@ -122,5 +122,16 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo / Diagnostic Endpoints
+    |--------------------------------------------------------------------------
+    |
+    | Demo and diagnostic endpoints are disabled by default. Enable them only in
+    | an explicit local/demo environment. Never enable in production.
+    |
+    */
+    'demo_endpoints_enabled' => (bool) env('DEMO_ENDPOINTS_ENABLED', false),
 
 ];

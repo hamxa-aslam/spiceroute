@@ -21,19 +21,19 @@ class DemoController extends Controller
             'tasks' => [
                 [
                     'id' => 1,
-                    'title' => 'Review ThinkCode Architecture Guidelines',
+                    'title' => 'Review Spice Route architecture and business rules',
                     'status' => 'completed',
                     'assigned_to' => $user->name,
                 ],
                 [
                     'id' => 2,
-                    'title' => 'Configure Production Deployment in Coolify',
+                    'title' => 'Define role-based permission matrix',
                     'status' => 'in_progress',
                     'assigned_to' => $user->name,
                 ],
                 [
                     'id' => 3,
-                    'title' => 'Integrate Client Domain and SSL Certificate',
+                    'title' => 'Prepare product, unit and warehouse schema',
                     'status' => 'pending',
                     'assigned_to' => $user->name,
                 ],
@@ -66,7 +66,7 @@ class DemoController extends Controller
      */
     public function adminOnly(Request $request): JsonResponse
     {
-        Gate::authorize('view-admin-dashboard');
+        Gate::authorize('users.view');
 
         return response()->json([
             'message' => 'Welcome to the authorized admin area.',
@@ -74,4 +74,3 @@ class DemoController extends Controller
         ]);
     }
 }
-

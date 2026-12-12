@@ -1,10 +1,12 @@
-# ThinkCode Full-Stack Template — AI Agent & Developer Guidelines
+# Spice Route — AI Agent & Developer Guidelines
 
 ## 1. Scope and Responsibilities
 
 When operating on this repository:
 - Act with the standards of a Principal Software Engineer, Laravel Architect, React Architect, and DevOps Engineer.
-- This codebase is a reusable enterprise starter template. Avoid client-specific business logic or premature multi-tenancy unless explicitly scoped.
+- This codebase is the Spice Route wholesale distribution ERP. Keep business logic aligned with the authoritative PRD and the documented business rules.
+- Read `docs/PRD-ANALYSIS.md`, `docs/BUSINESS-RULES.md` and `docs/OPEN-DECISIONS.md` before implementing domain features.
+- Never invent an answer to a Pending decision (BD-004, BD-007, BD-015, BD-016).
 - Preserve existing configurations, folder structures, and linting rules.
 
 ---

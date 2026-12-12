@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Models\User;
 
@@ -125,6 +125,7 @@ return [
     |
     */
 
-    'registration_enabled' => env('ALLOW_REGISTRATION', true),
+    'registration_enabled' => (bool) env('ALLOW_REGISTRATION', false),
 
 ];
+

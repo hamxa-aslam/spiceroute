@@ -2,7 +2,7 @@ import React from 'react'
 import { cn } from '../../lib/utils'
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'success' | 'warning' | 'destructive' | 'secondary'
+  variant?: 'default' | 'success' | 'warning' | 'destructive' | 'info' | 'secondary'
 }
 
 export function Badge({
@@ -12,17 +12,18 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variantStyles = {
-    default: 'bg-blue-100 text-blue-800 border-blue-200',
-    success: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    warning: 'bg-amber-100 text-amber-800 border-amber-200',
-    destructive: 'bg-red-100 text-red-800 border-red-200',
-    secondary: 'bg-slate-100 text-slate-800 border-slate-200',
+    default: 'bg-saffron-soft text-[#8a5207] border-saffron/30',
+    success: 'bg-success-soft text-success border-success/25',
+    warning: 'bg-warning-soft text-[#8a6200] border-warning/30',
+    destructive: 'bg-danger-soft text-danger border-danger/25',
+    info: 'bg-info-soft text-info border-info/25',
+    secondary: 'bg-cream text-muted border-line',
   }
 
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
         variantStyles[variant],
         className
       )}
@@ -32,4 +33,3 @@ export function Badge({
     </span>
   )
 }
-

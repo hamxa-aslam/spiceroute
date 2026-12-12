@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -12,23 +13,35 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database with baseline development data.
+     * Seed the application's database with baseline data.
      */
     public function run(): void
     {
-        // Guard against seeding default demo credentials in production
-        if (app()->isProduction()) {
-            $this->command?->warn('Skipping default demo admin seeding in production environment.');
+        $this->call(RbacSeeder::class);
+        $this->call(SettingsSeeder::class);
+        $this->call(ChartOfAccountsSeeder::class);
+
+        $shouldSeedAdmin = ! app()->isProduction() || (bool) env('SEED_DEFAULT_ADMIN', false);
+
+        if (! $shouldSeedAdmin) {
+            $this->command?->warn('Skipping default admin seeding in production. Set SEED_DEFAULT_ADMIN=true to create one.');
+
             return;
         }
 
-        User::firstOrCreate(
-            ['email' => 'admin@thinkcode.dev'],
+        $adminEmail = env('ADMIN_EMAIL', 'admin@spiceroute.dev');
+        $adminPassword = env('ADMIN_PASSWORD', 'password');
+
+        $admin = User::firstOrCreate(
+            ['email' => $adminEmail],
             [
-                'name' => 'ThinkCode Admin',
-                'password' => Hash::make('password'),
+                'name' => 'Spice Route Admin',
+                'password' => Hash::make($adminPassword),
                 'email_verified_at' => now(),
             ]
         );
+
+        $ownerRole = Role::query()->where('slug', Role::OWNER)->firstOrFail();
+        $admin->roles()->syncWithoutDetaching([$ownerRole->id]);
     }
 }

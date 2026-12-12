@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,8 +15,8 @@ class DatabaseSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'admin@thinkcode.dev',
-            'name' => 'ThinkCode Admin',
+            'email' => 'admin@spiceroute.dev',
+            'name' => 'Spice Route Admin',
         ]);
     }
 
@@ -25,11 +24,15 @@ class DatabaseSeederTest extends TestCase
     {
         $this->app->detectEnvironment(fn () => 'production');
 
-        $this->seed(DatabaseSeeder::class);
+        // --force bypasses the console "Application In Production" confirmation
+        // so the seeder's own production guard is what gets exercised here.
+        $this->artisan('db:seed', [
+            '--class' => DatabaseSeeder::class,
+            '--force' => true,
+        ])->assertSuccessful();
 
         $this->assertDatabaseMissing('users', [
-            'email' => 'admin@thinkcode.dev',
+            'email' => 'admin@spiceroute.dev',
         ]);
     }
 }
-

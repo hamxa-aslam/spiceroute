@@ -1,4 +1,4 @@
-# ThinkCode Full-Stack Template — Technical Design Document
+# Spice Route — Technical Design Document
 
 ## 1. System Architecture
 
@@ -76,16 +76,16 @@ sequenceDiagram
     Note over Browser,Laravel: 1. CSRF Cookie Initialization
     Browser->>Nginx: GET /sanctum/csrf-cookie
     Nginx->>Laravel: FastCGI GET /sanctum/csrf-cookie
-    Laravel-->>Browser: Set-Cookie: XSRF-TOKEN (HTTP readable)<br/>Set-Cookie: thinkcode_session (HTTP-Only)
+    Laravel-->>Browser: Set-Cookie: XSRF-TOKEN (HTTP readable)<br/>Set-Cookie: spice_route_session (HTTP-Only)
 
     Note over Browser,Laravel: 2. Authenticated Login Request
-    Browser->>Nginx: POST /api/v1/auth/login<br/>Header: X-XSRF-TOKEN<br/>Cookie: thinkcode_session
+    Browser->>Nginx: POST /api/v1/auth/login<br/>Header: X-XSRF-TOKEN<br/>Cookie: spice_route_session
     Nginx->>Laravel: FastCGI POST /api/v1/auth/login
     Laravel->>Redis: Regenerate & Persist Session
     Laravel-->>Browser: 200 OK + User Resource + New Session Cookie
 
     Note over Browser,Laravel: 3. Stateful Protected Requests
-    Browser->>Nginx: GET /api/v1/auth/me<br/>Cookie: thinkcode_session
+    Browser->>Nginx: GET /api/v1/auth/me<br/>Cookie: spice_route_session
     Nginx->>Laravel: FastCGI GET /api/v1/auth/me
     Laravel->>Redis: Validate Session ID
     Laravel-->>Browser: 200 OK (User Data)

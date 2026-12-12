@@ -80,12 +80,13 @@ class ApiClient {
 
     const xsrfToken = this.getCookie('XSRF-TOKEN')
 
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
     const headers: Record<string, string> = {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
       ...(xsrfToken ? { 'X-XSRF-TOKEN': xsrfToken } : {}),
-      ...(options.headers as Record<string, string>),
+      ...((options.headers as Record<string, string>) || {}),
     }
+    if (!isFormData) headers['Content-Type'] = 'application/json'
 
     let url: string
     if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
@@ -152,10 +153,11 @@ class ApiClient {
   }
 
   public post<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
+    const isForm = typeof FormData !== 'undefined' && data instanceof FormData
     return this.request<T>(endpoint, {
       ...options,
       method: 'POST',
-      body: data !== undefined ? JSON.stringify(data) : undefined,
+      body: data !== undefined ? (isForm ? (data as FormData) : JSON.stringify(data)) : undefined,
     })
   }
 
@@ -167,8 +169,30 @@ class ApiClient {
     })
   }
 
+  public patch<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
+    return this.request<T>(endpoint, {
+      ...options,
+      method: 'PATCH',
+      body: data !== undefined ? JSON.stringify(data) : undefined,
+    })
+  }
+
   public delete<T>(endpoint: string, options?: RequestInit): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: 'DELETE' })
+  }
+
+  public async openPrint(endpoint: string): Promise<void> {
+    await this.ensureCsrfToken()
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
+    const cleanBase = this.baseUrl.replace(/\/+$/, '')
+    const url = cleanBase && !cleanEndpoint.startsWith(cleanBase) ? `${cleanBase}${cleanEndpoint}` : cleanEndpoint
+    const res = await fetch(url, { credentials: 'include', headers: { Accept: 'text/html' } })
+    if (!res.ok) throw new Error(`Print failed (${res.status})`)
+    const html = await res.text()
+    const blob = new Blob([html], { type: 'text/html' })
+    const blobUrl = URL.createObjectURL(blob)
+    window.open(blobUrl, '_blank')
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000)
   }
 }
 

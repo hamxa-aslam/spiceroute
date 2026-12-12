@@ -15,12 +15,12 @@ class TokenTest extends TestCase
     public function test_user_can_issue_personal_access_token_with_valid_credentials(): void
     {
         $user = User::factory()->create([
-            'email' => 'tokenuser@thinkcode.dev',
+            'email' => 'tokenuser@spiceroute.dev',
             'password' => Hash::make('SecretPass123!'),
         ]);
 
         $response = $this->postJson('/api/v1/tokens', [
-            'email' => 'tokenuser@thinkcode.dev',
+            'email' => 'tokenuser@spiceroute.dev',
             'password' => 'SecretPass123!',
             'token_name' => 'ci-pipeline',
             'abilities' => ['tasks:read'],
@@ -46,12 +46,12 @@ class TokenTest extends TestCase
     public function test_token_issuance_fails_with_invalid_credentials(): void
     {
         User::factory()->create([
-            'email' => 'tokenuser@thinkcode.dev',
+            'email' => 'tokenuser@spiceroute.dev',
             'password' => Hash::make('SecretPass123!'),
         ]);
 
         $response = $this->postJson('/api/v1/tokens', [
-            'email' => 'tokenuser@thinkcode.dev',
+            'email' => 'tokenuser@spiceroute.dev',
             'password' => 'WrongPassword!',
             'token_name' => 'ci-pipeline',
         ]);
@@ -127,4 +127,3 @@ class TokenTest extends TestCase
         ]);
     }
 }
-
